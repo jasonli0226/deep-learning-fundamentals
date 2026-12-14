@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Readme · Fundamental Deep Learning: How Neural Networks Actually Learn</title><link rel="stylesheet" href="styles.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><div class="shell"><p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p><nav aria-label="Course navigation"><a href="index.html">Course contents</a></nav></div></header><main id="main-content" class="shell"><article class="lesson"><h1 id="fundamental-deep-learning-how-neural-networks-actually-learn">Fundamental Deep Learning: How Neural Networks Actually Learn</h1>
+<p>A research-backed learning path for technical professionals: understand deep learning from first principles — derivative, neuron, loss, gradient descent, backpropagation, overfitting — and be able to explain it to a colleague with a worked numeric example.</p>
+<p><strong>Status:</strong> Lesson 01 drafted and passing local checks; awaiting independent learner review.</p>
+<h2 id="who-this-is-for">Who this is for</h2>
+<p>Developers and technical professionals comfortable with Python, with rusty calculus and no machine-learning background. The calculus you need (derivatives, the chain rule) is taught in Lesson 01. No GPU and no installs beyond Python + NumPy/PyTorch (CPU); every computation runs in seconds on a laptop.</p>
+<p>The goal is <strong>understanding and explanation</strong>, not leaderboard results: every lesson ends with an "explain it in your own words" checkpoint and a mini teaching task.</p>
+<h2 id="lessons">Lessons</h2>
+<table><thead><tr><th>#</th><th>Lesson</th><th>Time</th><th>Status</th></tr></thead><tbody>
+<tr><td>01</td><td>Just enough calculus: the derivative and the chain rule</td><td>1 h</td><td>Drafted, in review</td></tr>
+<tr><td>02</td><td>One neuron, one decision</td><td>1 h</td><td>Planned</td></tr>
+<tr><td>03</td><td>Layers, activations, and the loss</td><td>1.5 h</td><td>Planned</td></tr>
+<tr><td>04</td><td>Gradient descent: learning by walking downhill</td><td>1.5 h</td><td>Planned</td></tr>
+<tr><td>05</td><td>Backpropagation: the chain rule doing the work</td><td>2 h</td><td>Planned</td></tr>
+<tr><td>06</td><td>Training, generalisation, and overfitting</td><td>1.5 h</td><td>Planned</td></tr>
+<tr><td>07</td><td>The full training loop, end to end</td><td>2 h</td><td>Planned</td></tr>
+<tr><td>08</td><td>What's next: architectures and where the fundamentals go</td><td>0.5 h</td><td>Planned</td></tr>
+<tr><td>—</td><td>Capstone: the explainer (performance task)</td><td>1.5 h</td><td>Planned</td></tr>
+</tbody></table>
+<h2 id="materials">Materials</h2>
+<ul><li><a href="outline.html">Outline</a> — learner profile, study goal, lesson plan, misconceptions, capstone rubric.</li><li><a href="ontology.yml">Ontology</a> — concepts, prerequisites, misconceptions, coverage.</li><li><a href="references/bibliography.html">Bibliography</a> and <a href="references/research-log.html">research log</a>.</li></ul>
+<h2 id="regenerating-the-html">Regenerating the HTML</h2>
+<div class="code-card"><div class="code-card-header"><span class="code-language">bash</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-bash">python publish.py              <span class="token-comment"># writes site/; serve with: python -m http.server -d site 8000</span></code></pre></div>
+<h2 id="data-and-licensing">Data and licensing</h2>
+<p>No dataset is redistributed. Lesson 07 downloads a small dataset at run time. All diagrams and charts are self-authored.</p></article></main><footer class="site-footer"><div class="shell"><p>Markdown is the canonical source. This HTML is a review publication.</p></div></footer><script>document.querySelectorAll('[data-copy]').forEach((button)=>button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=button.nextElementSibling;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}button.textContent='Copied';status.textContent='Copied to clipboard';setTimeout(()=>{button.textContent='Copy';status.textContent='';},1400);}catch(error){status.textContent='Select and copy the code manually.';}}));</script></body></html>

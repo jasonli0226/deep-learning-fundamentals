@@ -1,0 +1,232 @@
+# Teaching ontology — deep-learning-fundamentals
+# Concepts, aliases, definitions, prerequisites, relationships, misconceptions,
+# sources, and lesson coverage. Teaching-oriented; not a field survey.
+# Relations used: prerequisite-for, part-of, used-by, contrasts-with,
+#                 misconception-about, computes-for, pointed-to-by
+version: 1
+updated: 2026-12-15
+
+concepts:
+  - id: derivative
+    label: Derivative
+    aliases: [slope, rate of change]
+    definition: How fast a function's output changes when its input changes, at a specific input value.
+    scope_note: Introduced with a concrete function (3w^2) and a numeric check; formal rules kept to power rule, constant, sum, product-by-constant, tanh, and square.
+    prerequisites: []
+    lessons: [01]
+    sources: [1, 2]
+
+  - id: chain-rule
+    label: Chain rule
+    aliases: []
+    definition: The derivative of a composition of functions is the product of the derivatives along the path.
+    scope_note: Introduced on a two-step pipeline (nudge -> intermediate -> final); the same rule, applied backward through a network, is backpropagation.
+    prerequisites: [derivative]
+    lessons: [01, 05]
+    sources: [1, 3]
+
+  - id: neuron
+    label: Artificial neuron
+    aliases: [unit, perceptron (historical)]
+    definition: Weighted sum of inputs plus a bias, passed through an activation function.
+    scope_note: Historical anchors (McCulloch-Pitts 1943, Rosenblatt 1958) are cited but the lesson teaches the modern smooth-activation form.
+    prerequisites: [derivative]
+    related: [activation, perceptron-limitation]
+    lessons: [02]
+    sources: [2, 4, 5]
+
+  - id: activation
+    label: Activation function
+    aliases: [transfer function]
+    definition: The smooth non-linear function applied to a neuron's weighted sum; makes the neuron's output responsive to small weight changes.
+    scope_note: Step function introduced first (why it cannot learn), then sigmoid/tanh/ReLU. The lesson's worked example uses tanh because its derivative (1 - h^2) is easy by hand.
+    prerequisites: [neuron]
+    lessons: [02, 03]
+    sources: [2]
+
+  - id: perceptron-limitation
+    label: Linear-separability limitation (XOR)
+    aliases: [Minsky-Papert critique]
+    definition: A single neuron's weighted sum draws one straight boundary; some simple functions (XOR) need more.
+    scope_note: Taught as intuition with the classic XOR example; the formal statement is Minsky & Papert 1969, cited via d2l.ai pending a primary check.
+    prerequisites: [neuron]
+    related: [hidden-layer]
+    lessons: [03]
+    sources: [2, 6]
+
+  - id: hidden-layer
+    label: Hidden layer
+    aliases: [layer, multi-layer perceptron, MLP]
+    definition: A layer of neurons between input and output whose outputs are internal features learned, not designed.
+    scope_note: Universal-approximation intuition is stated as intuition, not proof; Hornik et al. is the formal citation and is pending verification.
+    prerequisites: [neuron, activation]
+    related: [perceptron-limitation]
+    lessons: [03]
+    sources: [1, 2, 12]
+
+  - id: loss
+    label: Loss function
+    aliases: [error, objective, cost]
+    definition: One number measuring how wrong the network's predictions are; the thing training makes smaller.
+    scope_note: Mean squared error taught concretely on a batch of 2 predictions; cross-entropy named but deferred to later study.
+    prerequisites: [hidden-layer]
+    related: [gradient]
+    lessons: [03]
+    sources: [1, 2]
+
+  - id: gradient
+    label: Gradient
+    aliases: [vector of partial derivatives]
+    definition: The vector of one derivative per parameter, each asking "if I nudge this parameter, does the loss go up or down?"
+    scope_note: The 1-D case (one parameter, one slope) is taught first; the vector case is then just "the same question, asked of every parameter at once."
+    prerequisites: [derivative, loss]
+    related: [backpropagation, gradient-descent]
+    lessons: [04]
+    sources: [1, 2]
+
+  - id: gradient-descent
+    label: Gradient descent
+    aliases: [SGD (stochastic case, deferred)]
+    definition: "The update rule w <- w - (learning rate) * (gradient): step opposite the gradient, repeatedly."
+    scope_note: Taught on a 1-parameter loss by hand, then on a 2-parameter surface in code. Stochastic/minibatch variants are named but only exercised in Lesson 07.
+    prerequisites: [gradient]
+    related: [learning-rate, backpropagation]
+    lessons: [04]
+    sources: [1, 2]
+
+  - id: learning-rate
+    label: Learning rate
+    aliases: [step size, eta]
+    definition: The step-size multiplier in the gradient-descent update.
+    scope_note: Demonstrated empirically with too-small / right / too-large; not tuned, just understood.
+    prerequisites: [gradient-descent]
+    lessons: [04]
+    sources: [1, 2]
+
+  - id: backpropagation
+    label: Backpropagation
+    aliases: [backprop, reverse-mode differentiation (term used once, for connection to autodiff)]
+    definition: The algorithm that computes every parameter's gradient in one backward sweep, by applying the chain rule backward through the network and reusing intermediate results.
+    scope_note: "Distinction with gradient descent is a named checkpoint, not a footnote. Historical anchor: Rumelhart, Hinton & Williams 1986. PyTorch autograd is introduced only as verification."
+    prerequisites: [chain-rule, neuron, loss, gradient]
+    related: [gradient-descent, full-training-loop]
+    lessons: [05]
+    sources: [1, 2, 3]
+
+  - id: training-set
+    label: Training set
+    aliases: []
+    definition: The examples the network learns from.
+    prerequisites: [loss]
+    lessons: [06]
+    sources: [1, 2]
+
+  - id: validation-set
+    label: Validation set
+    aliases: [held-out set, test set (term used once, distinguished)]
+    definition: Examples the network never trains on, used to check whether it generalises.
+    prerequisites: [training-set]
+    lessons: [06]
+    sources: [1, 2]
+
+  - id: overfitting
+    label: Overfitting
+    aliases: [memorisation]
+    definition: Training loss keeps falling while validation loss rises - the model is rehearsing the training set rather than learning the underlying pattern.
+    scope_note: "Demonstrated, not just defined: an oversized network on a toy dataset produces the diverging curves in front of the learner."
+    prerequisites: [training-set, validation-set]
+    related: [regularisation, full-training-loop]
+    lessons: [06]
+    sources: [1, 2, 8]
+
+  - id: regularisation
+    label: Regularisation
+    aliases: [remedies for overfitting]
+    definition: Any change that deliberately worsens training loss to improve validation loss (more data, early stopping, smaller model, weight decay, dropout).
+    scope_note: Named and reasoned about; not all are demonstrated. Weight decay and dropout get one sentence each; Karpathy's recipe is the practitioner source.
+    prerequisites: [overfitting]
+    lessons: [06]
+    sources: [1, 2, 8]
+
+  - id: batch
+    label: Batch
+    aliases: [minibatch]
+    definition: A small random sample of the training set used for one gradient estimate; makes each step cheap and noisy.
+    scope_note: The noise/estimate trade-off is stated plainly, not derived.
+    prerequisites: [gradient-descent]
+    related: [epoch, full-training-loop]
+    lessons: [07]
+    sources: [2]
+
+  - id: epoch
+    label: Epoch
+    aliases: []
+    definition: One full pass over the training set.
+    prerequisites: [batch]
+    lessons: [07]
+    sources: [2]
+
+  - id: full-training-loop
+    label: Training loop (5 steps)
+    aliases: []
+    definition: sample batch -> forward pass -> compute loss -> backward pass -> optimizer step, repeated.
+    scope_note: The capstone artifact's diagram; each step is labelled with the lesson that teaches it. Practitioner verification habits (loss at init, overfit-one-batch) from Karpathy [8].
+    prerequisites: [batch, epoch, backpropagation, gradient-descent, overfitting]
+    lessons: [07]
+    sources: [2, 8, 10]
+
+  - id: architectures
+    label: Architectures (CNN / RNN / Transformer)
+    aliases: [convolutional network, recurrent network, transformer]
+    definition: Different wiring patterns on top of the same learning machinery.
+    scope_note: Pointer lesson only - names, one sentence each on what changes, one canonical source each; not taught.
+    prerequisites: [full-training-loop]
+    lessons: [08]
+    sources: [1, 2]
+
+misconceptions:
+  - id: mis-tries-answers
+    misconception_about: [neuron, gradient-descent]
+    claim: "The network tries out answers, or looks things up."
+    correction: The network is a fixed formula; learning only changes its parameters. Made vivid by hand-computing forward and backward passes.
+    lessons: [02, 04, 07]
+
+  - id: mis-backprop-is-descent
+    misconception_about: [backpropagation, gradient-descent]
+    claim: "Backpropagation and gradient descent are the same thing / one algorithm."
+    correction: Backprop computes the gradients ("who's to blame?"); gradient descent uses them ("what do we do about it?"). Named checkpoint in L05.
+    lessons: [04, 05]
+
+  - id: mis-bigger-better
+    misconception_about: [overfitting, regularisation]
+    claim: "A bigger model is automatically better."
+    correction: L06 deliberately makes an oversized network worse on unseen data than a smaller one.
+    lessons: [06]
+
+  - id: mis-train-loss-good
+    misconception_about: [overfitting]
+    claim: "Training loss is the measure of a good model."
+    correction: Train/val divergence shown; capstone requires a real example from the learner's own run.
+    lessons: [06, capstone]
+
+  - id: mis-notation-fear
+    misconception_about: [backpropagation]
+    claim: "Backprop notation is impenetrable."
+    correction: Every derivative is introduced as a concrete question about a concrete number before any symbol appears; the 2-neuron example stays in working memory.
+    lessons: [01, 05]
+
+  - id: mis-framework-magic
+    misconception_about: [backpropagation, full-training-loop]
+    claim: "The framework does it; I just call .fit()."
+    correction: The hand derivation comes first; autograd is introduced as a check. Practitioner habits [8] show the abstraction leaks.
+    lessons: [05, 07]
+
+competency_questions:
+  - q: What must a learner know before backpropagation?
+    a: derivative, chain-rule, neuron, activation, loss, gradient (all in ontology; L05's prerequisites).
+  - q: Which lesson introduces the learning rate and what does it do?
+    a: L04, with too-small/right/too-large demonstrated empirically.
+  - q: Where is the "explain it in your own words" checkpoint for each concept?
+    a: Every lesson ends with one; the capstone requires the learner to re-derive the L05 example from scratch.
+  - q: Which misconception does L06 target and how?
+    a: mis-bigger-better and mis-train-loss-good, via an oversized-network demo producing diverging curves.

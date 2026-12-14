@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>01 Just Enough Calculus · Fundamental Deep Learning: How Neural Networks Actually Learn</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><div class="shell"><p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p><nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav></div></header><main id="main-content" class="shell"><article class="lesson"><h1 id="lesson-01--just-enough-calculus-the-derivative-and-the-chain-rule">Lesson 01 — Just enough calculus: the derivative and the chain rule</h1>
+<p><strong>In this topic:</strong> <a href="01-just-enough-calculus.html">Lesson 01 — Just enough calculus</a> · Lesson 02 — One neuron · Lesson 03 — Layers and loss · Lesson 04 — Gradient descent · Lesson 05 — Backpropagation · Lesson 06 — Overfitting · Lesson 07 — The training loop · Lesson 08 — What's next</p>
+<hr>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lesson you can:</p>
+<ol><li><p>Compute the derivative of a simple function like \(f(w) = 3w^2\) using the power rule, and check it numerically.</p></li><li><p>Explain the derivative as <em>how fast the output changes when the input changes, right now</em> — in words, not notation.</p></li><li><p>Apply the chain rule to a two-step function and explain why multiplying the two steps' slopes gives the whole pipeline's slope.</p></li><li><p>Say why derivatives are what make learning-by-nudging possible at all.</p></li></ol>
+<p><strong>Prerequisites:</strong> comfortable Python; high-school algebra (multiplying out brackets, rearranging an equation). No calculus assumed — this lesson <em>is</em> the calculus.</p>
+<p><strong>Time:</strong> about 1 hour.</p>
+<hr>
+<h2 id="why-this-lesson-comes-first">Why this lesson comes first</h2>
+<p>Training a neural network is, mechanically, millions of repetitions of one question:</p>
+<blockquote><p><em>If I nudge this number a little, does the output get better or worse — and by how much?</em></p></blockquote>
+<p>The "number" is a network parameter. The "output" is a loss (how wrong the network is). The answer to the question is a <strong>derivative</strong>. Everything in this topic — gradient descent (Lesson 04), backpropagation (Lesson 05), the training loop (Lesson 07) — is machinery for asking that question about millions of numbers at once and acting on the answers. So we spend one hour rebuilding exactly the calculus we need, and nothing more.</p>
+<h2 id="the-question-that-motivates-everything">The question that motivates everything</h2>
+<p><strong>Scenario (illustrative):</strong> you are tuning a thermostat. The room's discomfort is some function \(D\) of the temperature setting \(w\). You do not know the formula for \(D\), but you can <em>measure</em> it — the room feels a certain way at every setting.</p>
+<p>You want the setting that minimizes discomfort. One strategy: try \(w\), then \(w + 0.1\), then \(w + 0.2\), … and see which direction makes things better. It works, but it is slow, and it answers "which direction?" without "how hard should I push?" — a nudge of 0.1 when the fix needs 5 is a long walk; a nudge of 5 when the fix needs 0.1 overshoots.</p>
+<p>What you want is a dial that tells you, <strong>at the current setting, in one measurement</strong>, which direction things get worse and how steeply. That dial is the derivative.</p>
+<h2 id="key-concepts">Key concepts</h2>
+<h3 id="1-the-derivative-how-fast-right-now">1. The derivative: how fast, right now</h3>
+<p><strong>Definition.</strong> The <strong>derivative</strong> of a function \(f\) at a point \(w\), written \(f'(w)\), answers: <em>if I increase the input by a tiny amount, how many times that tiny amount does the output change?</em></p>
+<p>Concretely, take two points and compute the slope between them:</p>
+<div class="math-display">\[
+\frac{f(w + h) - f(w)}{h}
+\]</div>
+<p>This is a <strong>secant</strong> slope: the rise over the run between \(w\) and \(w + h\). It is an <em>estimate</em> of the derivative. The estimate gets better as \(h\) shrinks, and the value it approaches as \(h \to 0\) <strong>is</strong> the derivative:</p>
+<div class="math-display">\[
+f&#x27;(w) = \lim_{h \to 0} \frac{f(w+h) - f(w)}{h}
+\]</div>
+<figure class="embedded-visual static-visual"><img src="../images/l01-derivative-slope.svg" alt="Line chart of the curve f of w equals 3 w squared over w from 0 to 4. Two dashed secant segments through the highlighted point at w = 1.5, using steps h = 0.5 and h = 0.1, hug the curve increasingly closely; the solid tangent line through the same point, labelled slope 9, is the limit of those segments." loading="lazy"><figcaption>Figure: secants through w = 1.5 with shrinking h approach the tangent, whose slope 9 is the derivative. Self-authored with diagram-design; source <code>visuals/l01-derivative-slope.html</code>.</figcaption></figure>
+<p><strong>What the chart shows:</strong> the curve \(f(w) = 3w^2\). From the point \(w = 1.5\) (filled dot), two dashed secants are drawn — one with step \(h = 0.5\), one with \(h = 0.1\). The smaller step's line hugs the curve more tightly. The solid line is the <strong>tangent</strong>: the limit those secants approach. Its slope, 9, is \(f'(1.5)\). Text alternative: the numbers are in the table below.</p>
+<h3 id="2-computing-it-the-power-rule">2. Computing it: the power rule</h3>
+<p>For powers of \(w\), the rule is mechanical: <strong>bring the exponent down and reduce it by one.</strong></p>
+<div class="math-display">\[
+f(w) = 3w^2 \quad\Rightarrow\quad f&#x27;(w) = 3 \cdot 2\,w^{2-1} = 6w
+\]</div>
+<p>At \(w = 1.5\): \(f'(1.5) = 6 \times 1.5 = 9\). Two more rules we will need:</p>
+<ul><li><strong>Constant multiple:</strong> \((c \cdot f)' = c \cdot f'\) — a constant multiplier just rides along.</li><li><strong>Square:</strong> \(\tfrac{d}{dw} u^2 = 2u \cdot u'\) — used for every squared loss in this topic.</li></ul>
+<h3 id="3-checking-it-numerically">3. Checking it numerically</h3>
+<p>Formulas can be misremembered; a slope measurement cannot. <code>code/l01_derivative.py</code> computes the secant slope at \(w = 1.5\) for shrinking \(h\) and compares it to the formula's 9:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-text">f(w) = 3w^2 at w = 1.5  (exact derivative f&#x27;(w) = 6w = 9)
+           h         slope   error vs exact
+     0.10000      9.300000      0.300000000
+     0.01000      9.030000      0.030000000
+     0.00100      9.003000      0.003000000
+     0.00010      9.000300      0.000300000
+     0.00001      9.000030      0.000030000
+       exact      9.000000</code></pre></div>
+<p>Each tenfold shrink of \(h\) shrinks the error tenfold: the secant slope is marching toward 9. This numeric check is also how you can <em>verify by hand</em> — pick \(h = 0.01\), compute \(\frac{f(1.51) - f(1.5)}{0.01}\) with a calculator, and see 9.03. The derivative is not a trick of notation; it is a measurable slope.</p>
+<h3 id="4-the-chain-rule-a-pipeline-of-small-steps">4. The chain rule: a pipeline of small steps</h3>
+<p>Real learning pipelines are not single functions — a nudge to \(w\) passes through <em>several</em> functions before it reaches the output. For this lesson, a two-step pipeline is enough:</p>
+<div class="math-display">\[
+g(w) = \tanh(3w)
+\]</div>
+<p>A nudge to \(w\) first moves the inner quantity \(u = 3w\); the move in \(u\) then moves the output \(\tanh(u)\). The <strong>chain rule</strong> says the whole pipeline's slope is the <strong>product</strong> of the steps' slopes:</p>
+<div class="math-display">\[
+g&#x27;(w) = \underbrace{\frac{d\tanh}{du}\Big|_{u = 3w}}_{\text{outer slope}} \times \underbrace{\frac{du}{dw}}_{\text{inner slope}} = \big(1 - \tanh^2 u\big) \times 3
+\]</div>
+<p>(The derivative of \(\tanh\) is \(1 - \tanh^2 u\) — a standard result; the script verifies it numerically rather than asking you to trust it.)</p>
+<figure class="embedded-visual static-visual"><img src="../images/l01-chain-rule-steps.svg" alt="Data-flow diagram with three stacked boxes: nudge w by 0.1, the input you control; u = 3w = 4.5, inner step, u moves 0.3; tanh(u) = 0.9998, outer step, output moves about 0.000148. A fourth highlighted box states the output slope 0.001481 equals 3 times 0.000494, the chain rule." loading="lazy"><figcaption>Figure: the chain rule on a two-step pipeline, with the numbers of the worked example. Self-authored with diagram-design; source <code>visuals/l01-chain-rule-steps.html</code>.</figcaption></figure>
+<p><strong>What the diagram shows:</strong> the nudge travels down the pipeline. The inner step amplifies it ×3 (\(0.1 \to 0.3\)); the outer step \(\tanh\), evaluated at \(u = 4.5\), is nearly flat there, so it transmits only about \(0.000494\times\) of what it receives (\(0.3 \to 0.000148\)). Multiply: \(3 \times 0.000494 = 0.001481\) — the output moves 0.001481 per unit of input nudge. <strong>That product is the chain rule.</strong> Text alternative: this paragraph and the worked example below.</p>
+<h3 id="5-following-the-derivative-is-learning-in-miniature">5. Following the derivative is learning in miniature</h3>
+<p>The script's last table walks <em>up</em> the curve \(f(w) = 3w^2\) from \(w = 1.5\), taking steps of \(0.1 \times\) the slope:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-2">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-2" class="language-text">Following the derivative uphill on f(w) = 3w^2 from w = 1.5, step 0.1:
+step           w        f(w)        slope
+   0      1.5000      6.7500       9.0000
+   1      2.4000     17.2800      14.4000
+   2      3.8400     44.2368      23.0400
+   3      6.1440    113.2462      36.8640
+   4      9.8304    289.9103      58.9824
+   5     15.7286    742.1703      94.3718
+  -&gt;  the slope grows as w grows: walking WITH the derivative</code></pre></div>
+<p>Walk <strong>with</strong> the slope and the function climbs; walk <strong>against</strong> it — this is what training does to a loss — and it descends. This tiny loop is the whole idea of gradient descent, which Lesson 04 develops properly. Here it is in one line of arithmetic: \(w_{\text{next}} = w - 0.1 \times f'(w)\).</p>
+<h2 id="worked-example--the-chain-rule-by-hand">Worked example — the chain rule, by hand</h2>
+<p>Compute \(g'(1.5)\) for \(g(w) = \tanh(3w)\), by hand:</p>
+<table><thead><tr><th>Step</th><th>Computation</th><th>Value</th></tr></thead><tbody>
+<tr><td>Inner quantity</td><td>u = 3 × 1.5</td><td>4.5</td></tr>
+<tr><td>Output</td><td>tanh(4.5)</td><td>0.99975</td></tr>
+<tr><td>Inner slope</td><td>du/dw</td><td>3</td></tr>
+<tr><td>Outer slope</td><td>1 − tanh²(4.5)</td><td>0.000494</td></tr>
+<tr><td><strong>Chain rule</strong></td><td>3 × 0.000494</td><td><strong>0.001481</strong></td></tr>
+</tbody></table>
+<p>(The math appears as plain text here to keep the table narrow on a phone; the same expressions are typeset in the key-concepts sections above.)</p>
+<p>Verify numerically (third table of the script's output): secant slopes converge to 0.001481 as \(h\) shrinks. Two things to notice:</p>
+<ul><li><strong>Small slopes multiply into smaller ones.</strong> The near-flat outer step crushed a ×3 amplification down to almost nothing. In Lesson 05 this exact mechanism — products of many small slopes — is why deep networks can be hard to train.</li><li><strong>The derivative is local.</strong> At \(w = 0\) the same function has slope 3, not 0.0015. A derivative is a statement about <em>right here</em>, and it expires the moment the parameters change.</li></ul>
+<h2 id="analogy-walking-downhill-in-fog">Analogy: walking downhill in fog</h2>
+<p><strong>Think of it like this:</strong> you stand on a hillside in thick fog. You cannot see the valley floor. But you can feel the slope under your feet, and that is enough to make progress: step in the steepest downhill direction, feel again, step again. The derivative is the feeling of the slope; the step size is how bold your stride is.</p>
+<p><strong>Where the analogy stops:</strong> the hillside is 2-dimensional; a real network's loss is a function of <em>millions</em> of parameters at once — a landscape no picture can show. The fog here is literal; in Lesson 04 it becomes <em>sampling noise</em> (each step's slope is estimated from a small batch, not the whole dataset). And the fog-walker can walk into a dip that is not the lowest point in the valley — networks really do this, and Lesson 06 shows why it is not always the disaster it sounds like.</p>
+<h2 id="checkpoint--explain-it-in-your-own-words">Checkpoint — explain it in your own words</h2>
+<p>Answer aloud, without notes, as if to a colleague:</p>
+<ol><li><p><strong>What is a derivative, and what is it for?</strong> (60 seconds, no "slope" allowed.)</p></li></ol>
+<details><summary>Check yourself</summary><p>Strong answer: "The derivative measures how sensitive a function's output is to a tiny change in its input, evaluated at one specific input value. It is for knowing which direction to move and how urgently — before changing anything, you can predict the effect of a small change." If you used only "steepness," say the sensitivity part aloud too: the number answers "output change per unit of input change, right here."</p></details>
+<ol start="2"><li><p><strong>Teaching task:</strong> draw the two-step pipeline (nudge → \(u = 3w\) → \(\tanh\)) on paper for a colleague and explain in under 90 seconds why the two slopes <em>multiply</em>. Then ask them: "if the outer step were even flatter, what happens to the product?" If they answer "it shrinks toward zero," they understood you.</p></li></ol>
+<h2 id="self-check-questions">Self-check questions</h2>
+<ol><li><p>Compute \(f'(2)\) for \(f(w) = 3w^2\).</p></li><li><p>What does the script's shrinking-\(h\) table demonstrate beyond the formula?</p></li><li><p>For \(g(w) = \tanh(3w)\): which step is the inner one, and what is its slope?</p></li><li><p>In the pipeline at \(u = 4.5\), why is the overall slope so small?</p></li><li><p>What does "the derivative is local" mean, and why does it matter for training?</p></li><li><p>The script walks <em>uphill</em>; training walks <em>downhill</em>. What, precisely, is different?</p></li></ol>
+<details><summary>Answers</summary><p>1. \(6 \times 2 = 12\).</p><p>2. That the derivative is a *measurable* quantity, not just a formula: secant slopes converge to the formula's value as \(h\) shrinks.</p><p>3. The inner step is \(u = 3w\); its slope is 3.</p><p>4. \(\tanh\) is nearly flat at \(u = 4.5\) (its slope there is about 0.0005), and the chain rule multiplies that by the inner slope 3.</p><p>5. It describes the sensitivity at one point only; after any parameter update the slope is different, so it must be recomputed. That is why training recomputes gradients every step.</p><p>6. Only the sign/direction: \(w_{\text{next}} = w + \eta f'(w)\) climbs, \(w - \eta f'(w)\) descends. Training subtracts because it *minimizes* a loss.</p></details>
+<h2 id="exercise--follow-the-derivative-down">Exercise — follow the derivative down</h2>
+<p><strong>Task:</strong></p>
+<ol><li><p>Create <code>exercises/l01_descent_log.py</code>. Copy the walking loop from <code>code/l01_derivative.py</code>, but (a) walk <strong>downhill</strong> on the <em>loss</em> \(L(w) = (w - 3)^2\) starting from \(w = 0\), and (b) <strong>log every step</strong>: step number, \(w\), \(L(w)\), and \(L'(w)\).</p></li><li><p>Run it with step size \(\eta = 0.1\) for 10 steps. Then run again with \(\eta = 1.1\) and \(\eta = 0.01\).</p></li><li><p>For each of the three runs, write one sentence: where does \(w\) end up, and what did the step size do to the journey?</p></li></ol>
+<p><strong>Hand check first:</strong> \(L'(w) = 2(w-3)\). At \(w = 0\): \(L' = -6\). Predict the first two values of \(w\) before running.</p>
+<p><strong>Observable success criteria:</strong> the log shows \(L\) decreasing toward 0 for \(\eta = 0.1\) (final \(w\) near 3); for \(\eta = 1.1\) the values of \(w\) oscillate with growing amplitude (diverging); for \(\eta = 0.01\) the values approach 3 but have barely moved after 10 steps. Your sentences state the trade-off: step size controls both speed and stability.</p>
+<p>A worked solution and reference numbers are in the <a href="../exercises/01-answer-key.html">answer key</a>. Attempt the exercise before opening it.</p>
+<h2 id="summary">Summary</h2>
+<ul><li>The <strong>derivative</strong> \(f'(w)\) is the output-change-per-input-change at one point — a measurable slope, not just a formula <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>.</li><li><strong>Power rule:</strong> bring the exponent down, reduce by one. <strong>Square rule:</strong> \(\frac{d}{dw}u^2 = 2u\,u'\).</li><li>The <strong>chain rule</strong>: a pipeline's slope is the <em>product</em> of its steps' slopes <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>. Applied backward through a network, it becomes backpropagation (Lesson 05).</li><li>Small slopes multiply into smaller ones — foreshadowing both \(\tanh\)'s flatness and deep networks' training difficulty.</li><li>Walking <em>with</em> the slope climbs; walking <em>against</em> it descends. Training a network is the descent version, done on a loss, millions of times.</li></ul>
+<h2 id="next-step">Next step</h2>
+<p>You can now measure sensitivity. <a href="02-one-neuron.html">Lesson 02</a> builds the thing whose sensitivity we will measure: a single artificial neuron — what it computes, and why the <em>smoothness</em> of its activation function is the difference between a machine that can learn and a machine that cannot.</p>
+<h2 id="references">References</h2>
+<p>Numbers refer to the <a href="../references/bibliography.html">bibliography</a>.</p>
+<ul><li><a class="cite" href="../references/bibliography.html#ref-1">[1]</a> Goodfellow, Bengio &amp; Courville (2016), <em>Deep Learning</em>, MIT Press — free official HTML; derivatives and the chain rule are standard calculus, stated here as used in Ch. 8's gradient-based optimization.</li></ul>
+<p><strong>Visuals:</strong> both diagrams are self-authored with the diagram-design skill (sources in <code>visuals/</code>, exports in <code>images/</code>).</p></article></main><footer class="site-footer"><div class="shell"><p>Markdown is the canonical source. This HTML is a review publication.</p></div></footer><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script>document.querySelectorAll('[data-copy]').forEach((button)=>button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=button.nextElementSibling;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}button.textContent='Copied';status.textContent='Copied to clipboard';setTimeout(()=>{button.textContent='Copy';status.textContent='';},1400);}catch(error){status.textContent='Select and copy the code manually.';}}));</script></body></html>
