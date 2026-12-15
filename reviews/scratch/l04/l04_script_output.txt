@@ -1,0 +1,19 @@
+Forward pass for one email (x1 = 3.0, x2 = 2.0), every value shown:
+  z1 = 0.6*3.0 + (-0.4)*2.0 + (0.0) = +1.00
+  h1 = tanh(z1)                = +0.7616
+  z2 = (-0.3)*3.0 + 0.5*2.0 + 0.2 = +0.30
+  h2 = tanh(z2)                = +0.2913
+  y  = 1.0*h1 + 0.8*h2 + 0.1  = +1.0946
+
+Batch of two predictions and the mean squared error:
+  email (x1=3.0, x2=2.0):  y = +1.0946   target = 1.0   squared error = 0.0090
+  email (x1=0.0, x2=1.0):  y = +0.2035   target = 0.0   squared error = 0.0414
+  -> L = mean of squared errors = 0.0252
+
+Nudge the output weight on h1: 1.0 -> 1.1:
+  L before: 0.0252
+  L after:  0.0283
+  change:   +0.0031  (loss rose -> the nudge hurt; which way and
+            how hard, for every weight at once, is Lesson 05's gradient)
+  -> One nudge gives one number: the measured sensitivity of the loss
+     to that weight. A gradient is this, for every parameter at once.

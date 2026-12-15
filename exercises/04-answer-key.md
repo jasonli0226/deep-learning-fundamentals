@@ -7,7 +7,7 @@ Reference script: `code/l03_network_forward.py` (standard library only; run from
 
 Batch already in the script: Email 1 \((x_1, x_2) = (3.0, 2.0)\), target 1.0; Email 2 \((0.0, 1.0)\), target 0.0. The script's own output is the source of truth for these:
 
-- Email 1: \(y = +1.0946\), squared error 0.0089
+- Email 1: \(y = +1.0946\), squared error 0.0090
 - Email 2: \(y = +0.2035\), squared error 0.0414
 - Two-example batch loss: \(L = 0.0252\)
 - Nudge (output weight on \(h_1\), \(1.0 \to 1.1\)): \(L\) rises to 0.0283, a change of +0.0031 (the nudge hurts on this batch).
@@ -50,6 +50,6 @@ The batch loss *rises* under the nudge (+0.0031) even though two of the three in
 ## Grading notes
 
 - Task 1: full credit requires the argued sign guess *before* the computation and an explicit reconciliation if the guess was wrong. A bare correct number without the guess is half credit — the guessing step is the "read the loss like a trainer" skill.
-- Task 2: accept 0.0619 with 4 d.p. of intermediate values (0.1858/3); a student who carries 2 d.p. throughout gets 0.062 — fine, flag nothing.
+- Task 2: accept 0.0413 with 4 d.p. of intermediate values (0.1240/3); a student who carries 2 d.p. throughout gets 0.041 — fine, flag nothing.
 - Task 3: the expected wrong answer is "hurts, because the batch loss fell." That answer is *inconsistent with the computed numbers* and earns little credit; the right move is to compute locally and notice the disagreement.
 - Task 4: any sentence to the effect of "the average can move against an individual example / batches decide, not examples" earns full credit. This question is deliberately forward-looking; precision is not expected.

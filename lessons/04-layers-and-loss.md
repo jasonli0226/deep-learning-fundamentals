@@ -21,7 +21,7 @@ The first gap is representational. One neuron computes one weighted sum of its i
 
 $$y = \tanh(w_1 x_1 + w_2 x_2 + b)$$
 
-Geometrically, the neuron can only respond *monotonically* to each input: turn \(w_1\) up and, no matter what else happens, larger \(x_1\) always pushes \(y\) in the same direction along the \(\tanh\) curve. But real patterns are not like that. "Suspicious words" might predict spam for short emails and *against* it for long ones (long newsletters legitimately name pharmaceuticals). A single weighted sum cannot express "this feature matters in *combination* with that one, and differently at different magnitudes." The neuron has one bend to spend, and it spends it at \(z = 0\).
+Geometrically, the neuron can only respond *monotonically* to each input — turning one weight up moves the output the same way, no matter what the other inputs are: turn \(w_1\) up and, no matter what else happens, larger \(x_1\) always pushes \(y\) in the same direction along the \(\tanh\) curve. But real patterns are not like that. "Suspicious words" might push the score up for short emails but down for long newsletters (long newsletters legitimately name pharmaceuticals). A single weighted sum cannot express "this feature matters in *combination* with that one, and differently at different magnitudes." The neuron has one bend to spend, and it spends it at \(z = 0\).
 
 This is not a small engineering inconvenience. It is a mathematical wall, proven in the primary source of this course's history section: Minsky & Papert's *Perceptrons* proved that functions like parity — XOR is the 2-bit case — **cannot be represented by a perceptron with restricted order** (their Theorem 3.1.1, Chapter 3 [6]). XOR is the smallest possible version of the pattern problem above: two inputs where the answer depends on the *combination*, not on either input alone. No choice of weights and bias fixes that; the architecture itself is too shallow.
 
@@ -35,7 +35,8 @@ The fix is to let neurons feed each other. A **layer** is a set of neurons that 
 
 Why this breaks the wall: each hidden neuron learns its own bend. Hidden neuron \(h_1\) can respond to "suspicious words" one way, \(h_2\) another way — including the *opposite* way — and the output neuron can then combine their verdicts. The combination is no longer one weighted sum of raw inputs; it is a weighted sum of *learned features*, each of which was itself a squashed weighted sum. Minsky & Papert's wall applies to one layer of local units; stack two and the composed function is no longer the function their theorem constrains [6]. (The precise statement of what depth *can* represent — the universal approximation results — is deferred to Lesson 05; for now the claim is only "strictly more than one layer," which is all XOR needs [12].)
 
-![A 2-hidden-neuron network, forward pass](../images/l04-network-forward.svg)
+<div class="visual-image" data-src="../images/l04-network-forward.svg" data-alt="Data-flow diagram: two input boxes on the left, x1 = 3.0 suspicious words and x2 = 2.0 length over 100. Arrows labelled with each neuron's weights (x0.6 and x-0.3 into h1; x-0.4 and x0.5 into h2) lead to two focal boxes, h1 = tanh(1.00) with subtitle z1 = 0.6x1 - 0.4x2, and h2 = tanh(0.30) with subtitle z2 = -0.3x1 + 0.5x2. Two more arrows, labelled x1.0 and x0.8, lead from the hidden boxes down to the output box y = +1.09 with subtitle 1.0*h1 + 0.8*h2 + 0.1." data-caption="Figure: forward pass of the worked example, with every intermediate value shown. Self-authored with diagram-design; source `visuals/build_visuals.py`."></div>
+
 *Figure 1 — Forward pass of the worked example: two inputs, two hidden neurons, one output. Every arrow carries the value flowing along it, so the hand computation below can be checked against the picture. Diagram: self-authored (see `visuals/build_visuals.py`).*
 
 ### 2.1 The worked example, by hand
@@ -44,7 +45,7 @@ Keep the spam-detector framing. Inputs as in Lesson 03: \(x_1\) = suspicious-wor
 
 $$z_1 = 0.6\,x_1 - 0.4\,x_2 \qquad z_2 = -0.3\,x_1 + 0.5\,x_2 + 0.2 \qquad y = 1.0\,h_1 + 0.8\,h_2 + 0.1$$
 
-where \(h_1 = \tanh(z_1)\) and \(h_2 = \tanh(z_2)\). For the email \(x_1 = 3.0,\ x_2 = 2.0\):
+where \(h_1 = \tanh(z_1)\) and \(h_2 = \tanh(z_2)\). (The output neuron stays linear here — a deliberate choice for this lesson; Lesson 06's classification networks will activate the output too.) For the email \(x_1 = 3.0,\ x_2 = 2.0\):
 
 | step | computation | value |
 |---|---|---|
@@ -92,7 +93,8 @@ Run the batch of two emails from the script: the spammy one above (\(y = 1.0946\
 | 2 | \(+0.2035\) | 0.0 | \(+0.2035\) | 0.0414 |
 | | | | **mean:** | **\(L = 0.0252\)** |
 
-![The loss: one number for how wrong](../images/l04-loss-compare.svg)
+<div class="visual-image" data-src="../images/l04-loss-compare.svg" data-alt="Comparison diagram: two columns, model A and model B. Model A's rows read email 1: said 1.09, error squared 0.0090, and email 2: said 0.20, error squared 0.0414, ending in a focal box L = 0.025, mean of 0.0090 and 0.0414. Model B's rows read said 3.10, error squared 0.4421, and said 0.90, error squared 0.8100, ending in a box L = 0.626, mean of 0.4421 and 0.8100. A caption line underneath: one number per model, lower means less wrong." data-caption="Figure: two models on the same batch, reduced by MSE to one comparable number each. Self-authored with diagram-design; source `visuals/build_visuals.py`."></div>
+
 *Figure 2 — Two models on the same batch. Model A's errors are small; model B's are large and squared, so they dominate. MSE reduces each model to one comparable number. Diagram: self-authored (see `visuals/build_visuals.py`).*
 
 Why this particular recipe and not "just average the raw errors"? The cancellation problem is real: a model over-predicting by +0.2 on one email and under-predicting by −0.2 on another has *zero* mean error while being wrong twice. Squaring removes the sign before averaging. The choice to *square* (rather than, say, take absolute values) is not arbitrary — it is smooth everywhere, which is exactly the property Lesson 03 demanded of activations so that nudging produces a measurable response. MSE is the same smoothness move, applied to the measuring stick [2].
@@ -145,8 +147,8 @@ Because this lesson touches the famous story, the claims deserve their exact for
 <summary>Self-check answers</summary>
 
 1. They *should* disagree — that is the mechanism, not a bug. Each hidden neuron computes its own weighted sum of the same inputs, so each learns its own reading (its own bend). The output neuron's weights (1.0 vs 0.8) then decide how much each reading counts. Disagreement between hidden neurons is where the extra expressiveness lives.
-2. Email 1's raw error (0.0946) is smaller than Email 2's (0.2035); the table's squared column preserves that order here, but squaring guarantees it in general for negatives and prevents cancellation when errors have opposite signs. Without a common non-negative scale, a batch's errors could average to zero while the model is wrong on every example.
-3. The loss would *rise*: the script measures the upward nudge as a *fall* of 0.0050 (h1's weight was too low for this batch), so the downward nudge is the symmetric mistake. The `L after` line answers it — measured, not assumed.
+2. Email 1's raw error (+0.0946) is smaller than Email 2's (+0.2035); the table's squared column preserves that order here, but squaring guarantees it in general for negatives and prevents cancellation when errors have opposite signs. Without a common non-negative scale, a batch's errors could average to zero while the model is wrong on every example.
+3. The loss would *fall*: the script measures the upward nudge as a *rise* of +0.0031 (raising h1's output weight hurts this batch — Email 1's already-too-large prediction dominates), so the downward nudge is the symmetric improvement. The `L after` line answers it — measured, not assumed.
 4. *Local, one-layer.* A hidden layer makes the output neuron's inputs other neurons' outputs, so the function is no longer a single weighted sum of raw inputs — the composition escapes the theorem's assumptions. (Note what does *not* change: nothing here contradicts the theorem itself.)
 
 </details>
@@ -157,7 +159,7 @@ Run `python code/l03_network_forward.py` from the topic folder. Then, **without 
 
 1. Compute the forward pass for a third email, \(x_1 = 1.0,\ x_2 = 3.0\) (long and clean), and predict its \(y\). Before computing, guess: should the prediction be positive or negative?
 2. Suppose its target is 0.0. Compute its squared error and the new three-example batch loss (add it to the two emails already in the script's batch).
-3. The nudge table shows the loss *falling* when the \(h_1\)-output weight rises. For your third email only, does that nudge help or hurt *locally*? (Compute the email's squared error at both weights: 1.0 and 1.1.)
+3. The nudge table shows the batch loss *rising* when the \(h_1\)-output weight rises. For your third email only, does that nudge help or hurt *locally*? (Compute the email's squared error at both weights: 1.0 and 1.1.)
 4. Your answer to 3 may disagree with the batch-level direction. In one sentence: what does that tension foreshadow about training on batches vs single examples?
 
 Expected outcome: you produce \(y\), a squared error, a three-example MSE, and a one-sentence argument; every number has a matching line in the script or the answer key. Estimated time: 20–30 minutes.
