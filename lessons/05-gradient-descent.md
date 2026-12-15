@@ -288,7 +288,7 @@ A worked solution and reference numbers are in the [answer key](../exercises/05-
 
 ## Next step
 
-One gap remains, and it is the gap that mattered in 1986 and still matters: the nudge-and-measure trick for gradients costs one forward pass per parameter — hopeless for real networks. [Lesson 06](06-backpropagation.md) replaces it with the chain rule run backward through the network: **backpropagation**, the algorithm that computes every gradient in one sweep. You already own every concept it needs.
+One gap remains, and it is the gap that mattered in 1986 and still matters: the nudge-and-measure trick for gradients costs one forward pass per parameter — hopeless for real networks. Lesson 06 replaces it with the chain rule run backward through the network: **backpropagation**, the algorithm that computes every gradient in one sweep. You already own every concept it needs. *(Lesson 06 is in drafting — its breadcrumb above will link here as soon as it is published.)*
 
 ## Answers to in-text checkpoints
 

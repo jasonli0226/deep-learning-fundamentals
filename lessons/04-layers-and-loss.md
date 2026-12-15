@@ -1,5 +1,7 @@
 # Lesson 04 — Layers, activations, and the loss
 
+**In this topic:** [Lesson 01 — Why deep learning?](01-why-deep-learning.md) · [Lesson 02 — Just enough calculus](02-just-enough-calculus.md) · [Lesson 03 — One neuron](03-one-neuron.md) · Lesson 04 — Layers and loss · Lesson 05 — Gradient descent · Lesson 06 — Backpropagation · Lesson 07 — Overfitting · Lesson 08 — The training loop · Lesson 09 — What's next
+
 **Course:** Deep Learning Fundamentals
 **Prerequisites:** [Lesson 02 — Just Enough Calculus to Train](02-just-enough-calculus.md) and [Lesson 03 — One Neuron](03-one-neuron.md). You should be comfortable with a neuron as weighted sum → activation, and with "the derivative tells you which way and how urgently."
 
@@ -7,7 +9,7 @@
 
 1. Explain what a *layer* of neurons adds that a single neuron cannot do, and compute a forward pass through a two-hidden-neuron network by hand.
 2. Define *loss* and compute mean squared error for a batch of two examples.
-3. State the goal of training in loss terms: adjust parameters to make the loss smaller — and identify what measurement (Lesson 05's gradient) makes that possible.
+3. State the goal of training in loss terms: adjust parameters to make the loss smaller — and identify what measurement ([Lesson 05](05-gradient-descent.md)'s gradient) makes that possible.
 
 **New vocabulary:** layer, hidden layer, forward pass, target, loss, mean squared error (MSE).
 
@@ -33,7 +35,7 @@ The textbook treatment of this wall, with worked examples, is d2l.ai Chapter 4 [
 
 The fix is to let neurons feed each other. A **layer** is a set of neurons that all read the same inputs; a **hidden layer** is one whose outputs are not the answer but the *ingredients* of the answer. A **forward pass** is the act of pushing an input through the layers in order, each layer's outputs becoming the next layer's inputs.
 
-Why this breaks the wall: each hidden neuron learns its own bend. Hidden neuron \(h_1\) can respond to "suspicious words" one way, \(h_2\) another way — including the *opposite* way — and the output neuron can then combine their verdicts. The combination is no longer one weighted sum of raw inputs; it is a weighted sum of *learned features*, each of which was itself a squashed weighted sum. Minsky & Papert's wall applies to one layer of local units; stack two and the composed function is no longer the function their theorem constrains [6]. (The precise statement of what depth *can* represent — the universal approximation results — is deferred to Lesson 05; for now the claim is only "strictly more than one layer," which is all XOR needs [12].)
+Why this breaks the wall: each hidden neuron learns its own bend. Hidden neuron \(h_1\) can respond to "suspicious words" one way, \(h_2\) another way — including the *opposite* way — and the output neuron can then combine their verdicts. The combination is no longer one weighted sum of raw inputs; it is a weighted sum of *learned features*, each of which was itself a squashed weighted sum. Minsky & Papert's wall applies to one layer of local units; stack two and the composed function is no longer the function their theorem constrains [6]. (The precise statement of what depth *can* represent — the universal approximation results — is deferred to [Lesson 05](05-gradient-descent.md); for now the claim is only "strictly more than one layer," which is all XOR needs [12].)
 
 <div class="visual-image" data-src="../images/l04-network-forward.svg" data-alt="Data-flow diagram: two input boxes on the left, x1 = 3.0 suspicious words and x2 = 2.0 length over 100. Arrows labelled with each neuron's weights (x0.6 and x-0.3 into h1; x-0.4 and x0.5 into h2) lead to two focal boxes, h1 = tanh(1.00) with subtitle z1 = 0.6x1 - 0.4x2, and h2 = tanh(0.30) with subtitle z2 = -0.3x1 + 0.5x2. Two more arrows, labelled x1.0 and x0.8, lead from the hidden boxes down to the output box y = +1.09 with subtitle 1.0*h1 + 0.8*h2 + 0.1." data-caption="Figure: forward pass of the worked example, with every intermediate value shown. Self-authored with diagram-design; source `visuals/build_visuals.py`."></div>
 
@@ -118,7 +120,7 @@ Nudge the output weight on h1: 1.0 -> 1.1:
      to that weight. A gradient is this, for every parameter at once.
 ```
 
-The loss rose: for this batch, raising \(h_1\)'s output weight inflates Email 1's already-too-large prediction faster than it helps Email 2. One nudge, one measured sensitivity — that is all a gradient is, generalized to every parameter at once and computed by the chain rule instead of by re-running the network. Lesson 05 builds that machinery and trains this exact network for real.
+The loss rose: for this batch, raising \(h_1\)'s output weight inflates Email 1's already-too-large prediction faster than it helps Email 2. One nudge, one measured sensitivity — that is all a gradient is, generalized to every parameter at once and computed by the chain rule instead of by re-running the network. [Lesson 05](05-gradient-descent.md) builds that machinery and trains this exact network for real.
 
 **Checkpoint:** why does the loss have to be *smooth* in the parameters? *(Answer at end of lesson.)*
 
@@ -134,7 +136,7 @@ Because this lesson touches the famous story, the claims deserve their exact for
 - A **layer** of neurons feeding a further layer buys more bends: hidden neurons learn features, and the output neuron combines *those*, not the raw inputs.
 - A **forward pass** is the ordered evaluation of those layers; every intermediate value is checkable by hand (script: `code/l03_network_forward.py`).
 - The **loss** (here MSE) turns a batch of errors into one smooth, comparable number — smoothness is what makes it nudgeable.
-- **Training = adjusting all parameters to reduce the loss**; the per-parameter sensitivity that guides it is Lesson 05's gradient.
+- **Training = adjusting all parameters to reduce the loss**; the per-parameter sensitivity that guides it is [Lesson 05](05-gradient-descent.md)'s gradient.
 
 ## Self-check
 

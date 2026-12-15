@@ -39,7 +39,7 @@
   <main id="main-content" class="shell">
     <article class="lesson">
 <header class="lesson-header"><p class="lesson-number">Lesson 02</p><h1 id="lesson-02--just-enough-calculus-the-derivative-and-the-chain-rule">Just enough calculus: the derivative and the chain rule</h1></header>
-<p><strong>In this topic:</strong> <a href="01-why-deep-learning.html">Lesson 01 — Why deep learning?</a> · Lesson 02 — Just enough calculus · Lesson 03 — One neuron · Lesson 04 — Layers and loss · Lesson 05 — Gradient descent · Lesson 06 — Backpropagation · Lesson 07 — Overfitting · Lesson 08 — The training loop · Lesson 09 — What's next</p>
+<p><strong>In this topic:</strong> <a href="01-why-deep-learning.html">Lesson 01 — Why deep learning?</a> · <a href="02-just-enough-calculus.html">Lesson 02 — Just enough calculus</a> · <a href="03-one-neuron.html">Lesson 03 — One neuron</a> · <a href="04-layers-and-loss.html">Lesson 04 — Layers and loss</a> · Lesson 05 — Gradient descent · Lesson 06 — Backpropagation · Lesson 07 — Overfitting · Lesson 08 — The training loop · Lesson 09 — What's next</p>
 <blockquote><p><strong>Why this lesson is here (v3):</strong> Lesson 01 ended with the machine's central question — "if I nudge this parameter, does the output get better or worse, and by how much?" This lesson is the 350-year-old answer. You are learning it as the tool the machine itself uses, not as an abstract math hurdle.</p></blockquote>
 <hr>
 <section class="learning-card" aria-labelledby="learning-objectives"><h2 id="learning-objectives">Learning objectives</h2>
@@ -52,7 +52,7 @@
 <section aria-labelledby="why-this-lesson-comes-first"><h2 id="why-this-lesson-comes-first">Why this lesson comes first</h2>
 <p>Training a neural network is, mechanically, millions of repetitions of one question:</p>
 <blockquote><p><em>If I nudge this number a little, does the output get better or worse — and by how much?</em></p></blockquote>
-<p>The "number" is a network parameter. The "output" is a loss (how wrong the network is). The answer to the question is a <strong>derivative</strong>. Everything in this topic — gradient descent (Lesson 05), backpropagation (Lesson 06), the training loop (Lesson 08) — is machinery for asking that question about millions of numbers at once and acting on the answers. So we spend one hour rebuilding exactly the calculus we need, and nothing more.</p>
+<p>The "number" is a network parameter. The "output" is a loss (how wrong the network is). The answer to the question is a <strong>derivative</strong>. Everything in this topic — gradient descent (<a href="05-gradient-descent.html">Lesson 05</a>), backpropagation (Lesson 06), the training loop (Lesson 08) — is machinery for asking that question about millions of numbers at once and acting on the answers. So we spend one hour rebuilding exactly the calculus we need, and nothing more.</p>
 </section>
 <section aria-labelledby="the-question-that-motivates-everything"><h2 id="the-question-that-motivates-everything">The question that motivates everything</h2>
 <p><strong>Scenario (illustrative):</strong> you are tuning a thermostat. The room's discomfort is some function \(D\) of the temperature setting \(w\). You do not know the formula for \(D\), but you can <em>measure</em> it — the room feels a certain way at every setting.</p>
@@ -114,7 +114,7 @@ step           w        f(w)        slope
    4      9.8304    289.9103      58.9824
    5     15.7286    742.1703      94.3718
   -&gt;  the slope grows as w grows: walking WITH the derivative</code></pre></div>
-<p>Walk <strong>with</strong> the slope and the function climbs; walk <strong>against</strong> it — this is what training does to a loss — and it descends. This tiny loop is the whole idea of gradient descent, which Lesson 05 develops properly. Here it is in one line of arithmetic: \(w_{\text{next}} = w - 0.1 \times f'(w)\).</p>
+<p>Walk <strong>with</strong> the slope and the function climbs; walk <strong>against</strong> it — this is what training does to a loss — and it descends. This tiny loop is the whole idea of gradient descent, which <a href="05-gradient-descent.html">Lesson 05</a> develops properly. Here it is in one line of arithmetic: \(w_{\text{next}} = w - 0.1 \times f'(w)\).</p>
 </section>
 <section class="example" aria-labelledby="worked-example--the-chain-rule-by-hand"><h2 id="worked-example--the-chain-rule-by-hand">Worked example — the chain rule, by hand</h2>
 <p>Compute \(g'(1.5)\) for \(g(w) = \tanh(3w)\), by hand:</p>
@@ -131,7 +131,7 @@ step           w        f(w)        slope
 </section>
 <section aria-labelledby="analogy-walking-downhill-in-fog"><h2 id="analogy-walking-downhill-in-fog">Analogy: walking downhill in fog</h2>
 <p><strong>Think of it like this:</strong> you stand on a hillside in thick fog. You cannot see the valley floor. But you can feel the slope under your feet, and that is enough to make progress: step in the steepest downhill direction, feel again, step again. The derivative is the feeling of the slope; the step size is how bold your stride is.</p>
-<p><strong>Where the analogy stops:</strong> the hillside is 2-dimensional; a real network's loss is a function of <em>millions</em> of parameters at once — a landscape no picture can show. The fog here is literal; in Lesson 05 it becomes <em>sampling noise</em> (each step's slope is estimated from a small batch, not the whole dataset). And the fog-walker can walk into a dip that is not the lowest point in the valley — networks really do this, and Lesson 07 shows why it is not always the disaster it sounds like.</p>
+<p><strong>Where the analogy stops:</strong> the hillside is 2-dimensional; a real network's loss is a function of <em>millions</em> of parameters at once — a landscape no picture can show. The fog here is literal; in <a href="05-gradient-descent.html">Lesson 05</a> it becomes <em>sampling noise</em> (each step's slope is estimated from a small batch, not the whole dataset). And the fog-walker can walk into a dip that is not the lowest point in the valley — networks really do this, and Lesson 07 shows why it is not always the disaster it sounds like.</p>
 </section>
 <section class="callout" aria-labelledby="checkpoint--explain-it-in-your-own-words"><h2 id="checkpoint--explain-it-in-your-own-words">Checkpoint — explain it in your own words</h2>
 <p>Answer aloud, without notes, as if to a colleague:</p>

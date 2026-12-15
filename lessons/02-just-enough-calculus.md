@@ -1,6 +1,6 @@
 # Lesson 02 — Just enough calculus: the derivative and the chain rule
 
-**In this topic:** [Lesson 01 — Why deep learning?](01-why-deep-learning.md) · Lesson 02 — Just enough calculus · Lesson 03 — One neuron · Lesson 04 — Layers and loss · Lesson 05 — Gradient descent · Lesson 06 — Backpropagation · Lesson 07 — Overfitting · Lesson 08 — The training loop · Lesson 09 — What's next
+**In this topic:** [Lesson 01 — Why deep learning?](01-why-deep-learning.md) · [Lesson 02 — Just enough calculus](02-just-enough-calculus.md) · [Lesson 03 — One neuron](03-one-neuron.md) · [Lesson 04 — Layers and loss](04-layers-and-loss.md) · Lesson 05 — Gradient descent · Lesson 06 — Backpropagation · Lesson 07 — Overfitting · Lesson 08 — The training loop · Lesson 09 — What's next
 
 > **Why this lesson is here (v3):** Lesson 01 ended with the machine's central question — "if I nudge this parameter, does the output get better or worse, and by how much?" This lesson is the 350-year-old answer. You are learning it as the tool the machine itself uses, not as an abstract math hurdle.
 
@@ -27,7 +27,7 @@ Training a neural network is, mechanically, millions of repetitions of one quest
 
 > *If I nudge this number a little, does the output get better or worse — and by how much?*
 
-The "number" is a network parameter. The "output" is a loss (how wrong the network is). The answer to the question is a **derivative**. Everything in this topic — gradient descent (Lesson 05), backpropagation (Lesson 06), the training loop (Lesson 08) — is machinery for asking that question about millions of numbers at once and acting on the answers. So we spend one hour rebuilding exactly the calculus we need, and nothing more.
+The "number" is a network parameter. The "output" is a loss (how wrong the network is). The answer to the question is a **derivative**. Everything in this topic — gradient descent ([Lesson 05](05-gradient-descent.md)), backpropagation (Lesson 06), the training loop (Lesson 08) — is machinery for asking that question about millions of numbers at once and acting on the answers. So we spend one hour rebuilding exactly the calculus we need, and nothing more.
 
 ## The question that motivates everything
 
@@ -127,7 +127,7 @@ step           w        f(w)        slope
   ->  the slope grows as w grows: walking WITH the derivative
 ```
 
-Walk **with** the slope and the function climbs; walk **against** it — this is what training does to a loss — and it descends. This tiny loop is the whole idea of gradient descent, which Lesson 05 develops properly. Here it is in one line of arithmetic: \(w_{\text{next}} = w - 0.1 \times f'(w)\).
+Walk **with** the slope and the function climbs; walk **against** it — this is what training does to a loss — and it descends. This tiny loop is the whole idea of gradient descent, which [Lesson 05](05-gradient-descent.md) develops properly. Here it is in one line of arithmetic: \(w_{\text{next}} = w - 0.1 \times f'(w)\).
 
 ## Worked example — the chain rule, by hand
 
@@ -152,7 +152,7 @@ Verify numerically (third table of the script's output): secant slopes converge 
 
 **Think of it like this:** you stand on a hillside in thick fog. You cannot see the valley floor. But you can feel the slope under your feet, and that is enough to make progress: step in the steepest downhill direction, feel again, step again. The derivative is the feeling of the slope; the step size is how bold your stride is.
 
-**Where the analogy stops:** the hillside is 2-dimensional; a real network's loss is a function of *millions* of parameters at once — a landscape no picture can show. The fog here is literal; in Lesson 05 it becomes *sampling noise* (each step's slope is estimated from a small batch, not the whole dataset). And the fog-walker can walk into a dip that is not the lowest point in the valley — networks really do this, and Lesson 07 shows why it is not always the disaster it sounds like.
+**Where the analogy stops:** the hillside is 2-dimensional; a real network's loss is a function of *millions* of parameters at once — a landscape no picture can show. The fog here is literal; in [Lesson 05](05-gradient-descent.md) it becomes *sampling noise* (each step's slope is estimated from a small batch, not the whole dataset). And the fog-walker can walk into a dip that is not the lowest point in the valley — networks really do this, and Lesson 07 shows why it is not always the disaster it sounds like.
 
 ## Checkpoint — explain it in your own words
 
