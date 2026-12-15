@@ -1,6 +1,8 @@
-# Lesson 01 — Just enough calculus: the derivative and the chain rule
+# Lesson 02 — Just enough calculus: the derivative and the chain rule
 
-**In this topic:** [Lesson 01 — Just enough calculus](01-just-enough-calculus.md) · Lesson 02 — One neuron · Lesson 03 — Layers and loss · Lesson 04 — Gradient descent · Lesson 05 — Backpropagation · Lesson 06 — Overfitting · Lesson 07 — The training loop · Lesson 08 — What's next
+**In this topic:** [Lesson 01 — Why deep learning?](01-why-deep-learning.md) · Lesson 02 — Just enough calculus · Lesson 03 — One neuron · Lesson 04 — Layers and loss · Lesson 05 — Gradient descent · Lesson 06 — Backpropagation · Lesson 07 — Overfitting · Lesson 08 — The training loop · Lesson 09 — What's next
+
+> **Why this lesson is here (v3):** Lesson 01 ended with the machine's central question — "if I nudge this parameter, does the output get better or worse, and by how much?" This lesson is the 350-year-old answer. You are learning it as the tool the machine itself uses, not as an abstract math hurdle.
 
 ---
 
@@ -25,7 +27,7 @@ Training a neural network is, mechanically, millions of repetitions of one quest
 
 > *If I nudge this number a little, does the output get better or worse — and by how much?*
 
-The "number" is a network parameter. The "output" is a loss (how wrong the network is). The answer to the question is a **derivative**. Everything in this topic — gradient descent (Lesson 04), backpropagation (Lesson 05), the training loop (Lesson 07) — is machinery for asking that question about millions of numbers at once and acting on the answers. So we spend one hour rebuilding exactly the calculus we need, and nothing more.
+The "number" is a network parameter. The "output" is a loss (how wrong the network is). The answer to the question is a **derivative**. Everything in this topic — gradient descent (Lesson 05), backpropagation (Lesson 06), the training loop (Lesson 08) — is machinery for asking that question about millions of numbers at once and acting on the answers. So we spend one hour rebuilding exactly the calculus we need, and nothing more.
 
 ## The question that motivates everything
 
@@ -53,7 +55,7 @@ This is a **secant** slope: the rise over the run between \(w\) and \(w + h\). I
 f'(w) = \lim_{h \to 0} \frac{f(w+h) - f(w)}{h}
 \]
 
-<div class="visual-image" data-src="../images/l01-derivative-slope.svg" data-alt="Line chart of the curve f of w equals 3 w squared over w from 0 to 4. Two dashed secant segments through the highlighted point at w = 1.5, using steps h = 0.5 and h = 0.1, hug the curve increasingly closely; the solid tangent line through the same point, labelled slope 9, is the limit of those segments." data-caption="Figure: secants through w = 1.5 with shrinking h approach the tangent, whose slope 9 is the derivative. Self-authored with diagram-design; source `visuals/l01-derivative-slope.html`."></div>
+<div class="visual-image" data-src="../images/l02-derivative-slope.svg" data-alt="Line chart of the curve f of w equals 3 w squared over w from 0 to 4. Two dashed secant segments start at the highlighted point w = 1.5, with steps h = 0.5 and h = 0.1, and hug the curve increasingly closely; the solid tangent line through the same point is the limit they approach. A legend in the upper left names the point (w = 1.5, slope 9), the tangent and the secants." data-caption="Figure: secants through w = 1.5 with shrinking h approach the tangent, whose slope 9 is the derivative. Self-authored with diagram-design; source `visuals/l02-derivative-slope.html`."></div>
 
 **What the chart shows:** the curve \(f(w) = 3w^2\). From the point \(w = 1.5\) (filled dot), two dashed secants are drawn — one with step \(h = 0.5\), one with \(h = 0.1\). The smaller step's line hugs the curve more tightly. The solid line is the **tangent**: the limit those secants approach. Its slope, 9, is \(f'(1.5)\). Text alternative: the numbers are in the table below.
 
@@ -72,7 +74,7 @@ At \(w = 1.5\): \(f'(1.5) = 6 \times 1.5 = 9\). Two more rules we will need:
 
 ### 3. Checking it numerically
 
-Formulas can be misremembered; a slope measurement cannot. `code/l01_derivative.py` computes the secant slope at \(w = 1.5\) for shrinking \(h\) and compares it to the formula's 9:
+Formulas can be misremembered; a slope measurement cannot. `code/l02_derivative.py` computes the secant slope at \(w = 1.5\) for shrinking \(h\) and compares it to the formula's 9:
 
 ```text
 f(w) = 3w^2 at w = 1.5  (exact derivative f'(w) = 6w = 9)
@@ -95,7 +97,7 @@ Real learning pipelines are not single functions — a nudge to \(w\) passes thr
 g(w) = \tanh(3w)
 \]
 
-The outer function here is \(\tanh\) (pronounced "tan-h"): an **S-shaped curve that squashes any input into the range \((-1, 1)\)** — strongly positive inputs land just under 1, strongly negative ones just above −1, and the curve is almost flat once the input is far from zero. That flattening is not a defect; it is exactly why the pipeline's slope below is so small. (In Lesson 02, \(\tanh\) reappears in its real role: an *activation function* that turns a neuron's score into a smooth, learnable response.)
+The outer function here is \(\tanh\) (pronounced "tan-h"): an **S-shaped curve that squashes any input into the range \((-1, 1)\)** — strongly positive inputs land just under 1, strongly negative ones just above −1, and the curve is almost flat once the input is far from zero. That flattening is not a defect; it is exactly why the pipeline's slope below is so small. (In Lesson 03, \(\tanh\) reappears in its real role: an *activation function* that turns a neuron's score into a smooth, learnable response.)
 
 A nudge to \(w\) first moves the inner quantity \(u = 3w\); the move in \(u\) then moves the output \(\tanh(u)\). The **chain rule** says the whole pipeline's slope is the **product** of the steps' slopes:
 
@@ -105,7 +107,7 @@ g'(w) = \underbrace{\frac{d\tanh}{du}\Big|_{u = 3w}}_{\text{outer slope}} \times
 
 (The derivative of \(\tanh\) is \(1 - \tanh^2 u\) — a standard result; the script verifies it numerically rather than asking you to trust it.)
 
-<div class="visual-image" data-src="../images/l01-chain-rule-steps.svg" data-alt="Data-flow diagram with three stacked boxes: nudge w by 0.1, the input you control; u = 3w = 4.5, inner step, u moves 0.3; tanh(u) = 0.9998, outer step, output moves about 0.000148. A fourth highlighted box states the output slope 0.001481 equals 3 times 0.000494, the chain rule." data-caption="Figure: the chain rule on a two-step pipeline, with the numbers of the worked example. Self-authored with diagram-design; source `visuals/l01-chain-rule-steps.html`."></div>
+<div class="visual-image" data-src="../images/l02-chain-rule-steps.svg" data-alt="Data-flow diagram with three stacked boxes: nudge w by 0.1, the input you control; u = 3w = 4.5, inner step, u moves 0.3; tanh(u) = 0.9998, outer step, output moves about 0.000148. A fourth highlighted box states the output slope 0.001481 equals 3 times 0.000494, the chain rule." data-caption="Figure: the chain rule on a two-step pipeline, with the numbers of the worked example. Self-authored with diagram-design; source `visuals/l02-chain-rule-steps.html`."></div>
 
 **What the diagram shows:** the nudge travels down the pipeline. The inner step amplifies it ×3 (\(0.1 \to 0.3\)); the outer step \(\tanh\), evaluated at \(u = 4.5\), is nearly flat there, so it transmits only about \(0.000494\times\) of what it receives (\(0.3 \to 0.000148\)). Multiply: \(3 \times 0.000494 = 0.001481\) — the output moves 0.001481 per unit of input nudge. **That product is the chain rule.** Text alternative: this paragraph and the worked example below.
 
@@ -125,7 +127,7 @@ step           w        f(w)        slope
   ->  the slope grows as w grows: walking WITH the derivative
 ```
 
-Walk **with** the slope and the function climbs; walk **against** it — this is what training does to a loss — and it descends. This tiny loop is the whole idea of gradient descent, which Lesson 04 develops properly. Here it is in one line of arithmetic: \(w_{\text{next}} = w - 0.1 \times f'(w)\).
+Walk **with** the slope and the function climbs; walk **against** it — this is what training does to a loss — and it descends. This tiny loop is the whole idea of gradient descent, which Lesson 05 develops properly. Here it is in one line of arithmetic: \(w_{\text{next}} = w - 0.1 \times f'(w)\).
 
 ## Worked example — the chain rule, by hand
 
@@ -143,14 +145,14 @@ Compute \(g'(1.5)\) for \(g(w) = \tanh(3w)\), by hand:
 
 Verify numerically (third table of the script's output): secant slopes converge to 0.001481 as \(h\) shrinks. Two things to notice:
 
-- **Small slopes multiply into smaller ones.** The near-flat outer step crushed a ×3 amplification down to almost nothing. In Lesson 05 this exact mechanism — products of many small slopes — is why deep networks can be hard to train.
+- **Small slopes multiply into smaller ones.** The near-flat outer step crushed a ×3 amplification down to almost nothing. In Lesson 06 this exact mechanism — products of many small slopes — is why deep networks can be hard to train.
 - **The derivative is local.** At \(w = 0\) the same function has slope 3, not 0.0015. A derivative is a statement about *right here*, and it expires the moment the parameters change.
 
 ## Analogy: walking downhill in fog
 
 **Think of it like this:** you stand on a hillside in thick fog. You cannot see the valley floor. But you can feel the slope under your feet, and that is enough to make progress: step in the steepest downhill direction, feel again, step again. The derivative is the feeling of the slope; the step size is how bold your stride is.
 
-**Where the analogy stops:** the hillside is 2-dimensional; a real network's loss is a function of *millions* of parameters at once — a landscape no picture can show. The fog here is literal; in Lesson 04 it becomes *sampling noise* (each step's slope is estimated from a small batch, not the whole dataset). And the fog-walker can walk into a dip that is not the lowest point in the valley — networks really do this, and Lesson 06 shows why it is not always the disaster it sounds like.
+**Where the analogy stops:** the hillside is 2-dimensional; a real network's loss is a function of *millions* of parameters at once — a landscape no picture can show. The fog here is literal; in Lesson 05 it becomes *sampling noise* (each step's slope is estimated from a small batch, not the whole dataset). And the fog-walker can walk into a dip that is not the lowest point in the valley — networks really do this, and Lesson 07 shows why it is not always the disaster it sounds like.
 
 ## Checkpoint — explain it in your own words
 
@@ -188,7 +190,7 @@ Answer aloud, without notes, as if to a colleague:
 
 **Task:**
 
-1. Create `exercises/l01_descent_log.py`. **Write the walking loop from the update rule in section 5** (\(w_{\text{next}} = w - 0.1 \times f'(w)\)) — no listing to copy from; it is three lines inside a `for` loop — but (a) walk **downhill** on the *loss* \(L(w) = (w - 3)^2\) starting from \(w = 0\), and (b) **log every step**: step number, \(w\), \(L(w)\), and \(L'(w)\).
+1. Create `exercises/l02_descent_log.py`. **Write the walking loop from the update rule in section 5** (\(w_{\text{next}} = w - 0.1 \times f'(w)\)) — no listing to copy from; it is three lines inside a `for` loop — but (a) walk **downhill** on the *loss* \(L(w) = (w - 3)^2\) starting from \(w = 0\), and (b) **log every step**: step number, \(w\), \(L(w)\), and \(L'(w)\).
 2. Run it with step size \(\eta = 0.1\) for 10 steps. Then run again with \(\eta = 1.1\) and \(\eta = 0.01\).
 3. For each of the three runs, write one sentence: where does \(w\) end up, and what did the step size do to the journey?
 
@@ -202,13 +204,13 @@ A worked solution and reference numbers are in the [answer key](../exercises/01-
 
 - The **derivative** \(f'(w)\) is the output-change-per-input-change at one point — a measurable slope, not just a formula [1].
 - **Power rule:** bring the exponent down, reduce by one. **Square rule:** \(\frac{d}{dw}u^2 = 2u\,u'\).
-- The **chain rule**: a pipeline's slope is the *product* of its steps' slopes [1]. Applied backward through a network, it becomes backpropagation (Lesson 05).
+- The **chain rule**: a pipeline's slope is the *product* of its steps' slopes [1]. Applied backward through a network, it becomes backpropagation (Lesson 06).
 - Small slopes multiply into smaller ones — foreshadowing both \(\tanh\)'s flatness and deep networks' training difficulty.
 - Walking *with* the slope climbs; walking *against* it descends. Training a network is the descent version, done on a loss, millions of times.
 
 ## Next step
 
-You can now measure sensitivity. [Lesson 02](02-one-neuron.md) builds the thing whose sensitivity we will measure: a single artificial neuron — what it computes, and why the *smoothness* of its activation function is the difference between a machine that can learn and a machine that cannot.
+You can now measure sensitivity. [Lesson 03](03-one-neuron.md) builds the thing whose sensitivity we will measure: a single artificial neuron — what it computes, and why the *smoothness* of its activation function is the difference between a machine that can learn and a machine that cannot.
 
 ## References
 

@@ -51,16 +51,26 @@ class Diagram:
         self.arrows.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="1.5"{dash} marker-end="url(#{marker})"/>')
 
     def label(self, x: int, y: int, text: str, anchor: str = "start") -> None:
-        """Masked arrow label; (x, y) is the mask's top-left (or centre-top when anchor='middle')."""
+        """Masked arrow label; (x, y) is the mask's top-left (centre-top for 'middle', top-right for 'end')."""
         w = int(len(text) * LABEL * 0.62 + 12 + 3) // 4 * 4
         h = 16
-        left = x - w // 2 if anchor == "middle" else x
+        left = x - w // 2 if anchor == "middle" else x - w if anchor == "end" else x
         self.arrows.append(
             f'<rect x="{left}" y="{y}" width="{w}" height="{h}" rx="2" fill="{PAPER}"/>'
             f'<text x="{left + w // 2}" y="{y + 12}" fill="{SOFT}" font-size="{LABEL}" font-family="{MONO}" '
             f'text-anchor="middle" letter-spacing="0.06em">{esc(text)}</text>')
 
     # --- nodes ----------------------------------------------------------------
+    # 0.62 em/char underestimate; 0.72 is a safer ceiling for Geist/Geist Mono
+    # at these sizes (measured against rendered SVG overflow).
+    CHAR_W = {"NAME": 0.72, "SUB": 0.66, "TAG": 0.66}
+
+    def _fit(self, text: str, size: float, max_w: float, factor: float) -> tuple[str, float]:
+        """Shrink font-size until text fits max_w (floor 14px); returns (text, size)."""
+        while len(text) * size * factor > max_w and size > 14:
+            size -= 0.5
+        return text, round(size, 1)
+
     def node(self, x: int, y: int, w: int, h: int, name: str, sub: str = "", tag: str = "",
              focal: bool = False, rx: int = 6) -> None:
         stroke = ACCENT if focal else INK
@@ -68,14 +78,20 @@ class Diagram:
         parts = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{PAPER}"/>',
                  f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{1.5 if focal else 1}"/>']
         cx = x + w // 2
+        avail = w - 16  # 8px padding each side
+        name, name_size = self._fit(name, NAME, avail, self.CHAR_W["NAME"])
+        sub, sub_size = self._fit(sub, SUB, avail, self.CHAR_W["SUB"])
         if tag:
-            tw = int(len(tag) * TAG * 0.62 + 10 + 3) // 4 * 4
-            parts.append(f'<rect x="{x + 8}" y="{y + 8}" width="{tw}" height="16" rx="2" fill="none" stroke="{stroke}" stroke-opacity="0.4" stroke-width="0.8"/>'
-                         f'<text x="{x + 8 + tw // 2}" y="{y + 19}" fill="{stroke}" fill-opacity="0.85" font-size="{TAG}" font-family="{MONO}" text-anchor="middle" letter-spacing="0.08em">{esc(tag)}</text>')
+            tag, tag_size = self._fit(tag, TAG, avail, self.CHAR_W["TAG"])
+            tw = int(len(tag) * tag_size * self.CHAR_W["TAG"] + 12 + 3) // 4 * 4
+            # Solid tinted pill, full-opacity text: the pill carries the diagram's
+            # thesis word, so it must be the loudest small element (review D).
+            parts.append(f'<rect x="{x + 8}" y="{y + 7}" width="{tw}" height="18" rx="3" fill="rgba(36,87,166,0.12)"/>'
+                         f'<text x="{x + 8 + tw // 2}" y="{y + 20.5}" fill="{ACCENT}" font-size="{tag_size}" font-family="{MONO}" text-anchor="middle" letter-spacing="0.08em">{esc(tag)}</text>')
         name_y = y + h // 2 + (6 if not sub else -4) + (6 if tag else 0)
-        parts.append(f'<text x="{cx}" y="{name_y}" fill="{INK}" font-size="{NAME}" font-weight="600" font-family="{SANS}" text-anchor="middle">{esc(name)}</text>')
+        parts.append(f'<text x="{cx}" y="{name_y}" fill="{INK}" font-size="{name_size}" font-weight="600" font-family="{SANS}" text-anchor="middle">{esc(name)}</text>')
         if sub:
-            parts.append(f'<text x="{cx}" y="{name_y + 24}" fill="{MUTED}" font-size="{SUB}" font-family="{MONO}" text-anchor="middle">{esc(sub)}</text>')
+            parts.append(f'<text x="{cx}" y="{name_y + 24}" fill="{MUTED}" font-size="{sub_size}" font-family="{MONO}" text-anchor="middle">{esc(sub)}</text>')
         self.nodes.append("".join(parts))
 
     def raw(self, svg: str, layer: str = "nodes") -> None:
@@ -172,9 +188,9 @@ def _tangent_path(w0: float, length: float) -> str:
 
 
 def derivative_slope() -> Diagram:
-    d = Diagram("l01-derivative-slope", "The derivative: how fast, right now",
+    d = Diagram("l02-derivative-slope", "The derivative: how fast, right now",
                 "The curve is f of w equals 3 w squared. Two shrinking secant steps through w = 1.5 approach the tangent, whose slope 6 w = 9 is the derivative; smaller steps hug the curve more closely.",
-                480, 448, "Line chart")
+                480, 464, "Line chart")
     d.raw(f'<path d="{_curve_path()}" fill="none" stroke="{INK}" stroke-width="2"/>')
     # Axes.
     d.raw(f'<path d="M{_PLOT_L},{_PLOT_T} L{_PLOT_L},{_PLOT_B} L{_PLOT_R},{_PLOT_B}" fill="none" stroke="{RULE_SOLID}" stroke-width="1"/>')
@@ -185,7 +201,7 @@ def derivative_slope() -> Diagram:
     d.raw(f'<text x="{_PLOT_R}" y="{_PLOT_B + 44}" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="end" letter-spacing="0.06em">w →</text>')
     d.raw(f'<text x="{_PLOT_L - 10}" y="{_PLOT_T - 12}" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="start" letter-spacing="0.06em">f(w)</text>')
 
-    # Secant steps through w = 1.5: h = 0.5 then h = 0.1 (see code/l01_derivative.py).
+    # Secant steps through w = 1.5: h = 0.5 then h = 0.1 (see code/l02_derivative.py).
     for h in (0.5, 0.1):
         w0, w1 = 1.5, 1.5 + h
         x0, y0 = _fx(w0), _fy(3.0 * w0 * w0)
@@ -193,17 +209,26 @@ def derivative_slope() -> Diagram:
         d.raw(f'<path d="M{x0:.2f},{y0:.2f} L{x1:.2f},{y1:.2f}" fill="none" stroke="{MUTED}" stroke-width="1.5" stroke-dasharray="5,4"/>')
         d.raw(f'<circle cx="{x1:.2f}" cy="{y1:.2f}" r="4" fill="{PAPER}" stroke="{MUTED}" stroke-width="1.5"/>')
     # Tangent (the limit) and the point.
-    d.raw(f'<path d="{_tangent_path(1.5, 150)}" fill="none" stroke="{ACCENT}" stroke-width="2"/>')
+    # 110px each way keeps the tangent's lower end above the w axis.
+    d.raw(f'<path d="{_tangent_path(1.5, 110)}" fill="none" stroke="{ACCENT}" stroke-width="2"/>')
     x0, y0 = _fx(1.5), _fy(3.0 * 1.5 ** 2)
     d.raw(f'<circle cx="{x0:.2f}" cy="{y0:.2f}" r="5" fill="{ACCENT}"/>')
-    d.label(x0 + 14, y0 + 16, "w = 1.5 · slope 9")
-    d.label(_fx(1.6) + 6, _fy(3.0 * 1.6 ** 2) - 18, "h = 0.5 then 0.1")
-    d.label(_fx(3.1) - 6, _fy(3.0 * 3.1 ** 2) - 22, "tangent: the limit", "middle")
+    # Legend in the empty upper-left of the plot (the curve stays low there), so
+    # no label sits on the curve, the secants, or the tangent.
+    lx, ly = _PLOT_L + 20, _PLOT_T + 24
+    legend = (
+        (f'<circle cx="{lx + 12}" cy="{ly - 6}" r="5" fill="{ACCENT}"/>', ACCENT, "w = 1.5, slope 9"),
+        (f'<path d="M{lx},{ly + 28 - 6} L{lx + 24},{ly + 28 - 6}" stroke="{ACCENT}" stroke-width="2"/>', ACCENT, "tangent: the limit"),
+        (f'<path d="M{lx},{ly + 56 - 6} L{lx + 24},{ly + 56 - 6}" stroke="{MUTED}" stroke-width="1.5" stroke-dasharray="5,4"/>', MUTED, "secants: h = 0.5, 0.1"),
+    )
+    for k, (swatch, color, text) in enumerate(legend):
+        d.raw(swatch)
+        d.raw(f'<text x="{lx + 34}" y="{ly + 28 * k}" fill="{color}" font-size="{LABEL}" font-family="{MONO}">{esc(text)}</text>')
     return d
 
 
 def chain_rule_steps() -> Diagram:
-    d = Diagram("l01-chain-rule-steps", "The chain rule on a two-step pipeline",
+    d = Diagram("l02-chain-rule-steps", "The chain rule on a two-step pipeline",
                 "A nudge to w moves u = 3 w by 3 per unit, and u moves the output by about 0.000494 per unit at u = 4.5; multiplying the two slopes gives the output's slope 0.001481.",
                 480, 464, "Data flow")
     # Three nodes in a column; side annotations carry the local slopes.
@@ -223,8 +248,178 @@ def chain_rule_steps() -> Diagram:
     return d
 
 
+# --------------------------------------------------------------------------
+# Lesson 01 diagrams.
+# --------------------------------------------------------------------------
+
+def features_shift() -> Diagram:
+    """The lesson's centerpiece: the same spam task built the traditional way
+    and the deep-learning way, side by side. Vertical two-column layout so the
+    480px phone viewBox stays readable."""
+    d = Diagram("l01-features-shift", "Who designs the features?",
+                "Left column, the traditional recipe: a human hand-designs features, a simple model learns only the weights. Right column, the deep-learning recipe: stacked layers take the raw data and learn both the features and the final decision. The boundary between hand-designed work and learned work moves leftward.",
+                480, 724, "Comparison")
+    col_w, col_h, step = 200, 84, 124    # 84px rows leave room for a tag pill above the title
+    x1, x2 = 24, 256
+    rows = [108 + k * step for k in range(4)]
+    for x, title, line1, line2 in ((x1, "Traditional ML", "a human designs", "the features"),
+                                   (x2, "Deep learning", "the network learns", "the features")):
+        d.raw(f'<text x="{x + col_w // 2}" y="40" fill="{INK}" font-size="{NAME}" font-weight="600" font-family="{SANS}" text-anchor="middle">{title}</text>')
+        d.raw(f'<text x="{x + col_w // 2}" y="64" fill="{SOFT}" font-size="{SUB}" font-family="{SANS}" text-anchor="middle">{line1}</text>')
+        d.raw(f'<text x="{x + col_w // 2}" y="86" fill="{SOFT}" font-size="{SUB}" font-family="{SANS}" text-anchor="middle">{line2}</text>')
+    # ---- Left: traditional ML ----
+    d.node(x1, rows[0], col_w, col_h, "raw data", "email text, pixels")
+    d.node(x1, rows[1], col_w, col_h, "hand-crafted features", "designed by experts", tag="human")
+    d.node(x1, rows[2], col_w, col_h, "simple model", "learns the weights")
+    d.node(x1, rows[3], col_w, col_h, "decision", "spam / not spam")
+    # ---- Right: deep learning ----
+    d.node(x2, rows[0], col_w, col_h, "raw data", "email text, pixels")
+    d.node(x2, rows[1], col_w, col_h, "learned layer 1", "e.g. edges, word pairs", tag="learned", focal=True)
+    d.node(x2, rows[2], col_w, col_h, "learned layer 2", "e.g. parts, phrases", tag="learned", focal=True)
+    d.node(x2, rows[3], col_w, col_h, "decision", "no feature design step", focal=True)
+    for y0, y1 in zip(rows, rows[1:]):
+        d.path(f"M{x1 + col_w // 2},{y0 + col_h} L{x1 + col_w // 2},{y1 - 2}")
+        d.path(f"M{x2 + col_w // 2},{y0 + col_h} L{x2 + col_w // 2},{y1 - 2}", focal=True)
+    # ---- Bottom strip: the shift, three lines; the payoff line is dark and semibold.
+    ry = rows[3] + col_h + 28
+    d.raw(f'<rect x="24" y="{ry}" width="432" height="104" rx="6" fill="{ACCENT_TINT}" stroke="{ACCENT}" stroke-width="1.5"/>')
+    d.raw(f'<text x="240" y="{ry + 32}" fill="{INK}" font-size="{NAME}" font-weight="600" font-family="{SANS}" text-anchor="middle">the shift: hand-crafted → learned</text>')
+    d.raw(f'<text x="240" y="{ry + 60}" fill="{MUTED}" font-size="{SUB}" font-family="{MONO}" text-anchor="middle">every upstream step</text>')
+    d.raw(f'<text x="240" y="{ry + 86}" fill="{MUTED}" font-size="{SUB}" font-family="{SANS}" text-anchor="middle">becomes learnable, given enough data</text>')
+    return d
+
+
+def when_dl() -> Diagram:
+    """Rule-of-thumb strip: data size × data type, annotated as heuristic."""
+    d = Diagram("l01-when-dl", "When deep learning is (and is not) the right tool",
+                "A rule of thumb, not a law: with small tabular data, classical methods like gradient-boosted trees often win; with large data or raw perceptual inputs such as images, audio, and text, deep learning dominates.",
+                480, 412, "Quadrant")
+    # Two-column strip instead of a full quadrant: clearer at phone width.
+    # Both bands use identical typography (review B2): pill chip + 20px title
+    # + 18px subtitle, chips centered per the features-shift pill grammar (B3).
+    x, w, h = 24, 432, 108
+    d.node(x, 40, w, h, "small, structured (tabular) data",
+           "rows of counts, prices, readings — often < ~10k",
+           tag="classical ML often wins")
+    d.raw(f'<text x="{x + 12}" y="166" fill="{SOFT}" font-size="{SUB}" font-family="{SANS}">gradient-boosted trees, logistic regression,</text>')
+    d.raw(f'<text x="{x + 12}" y="188" fill="{SOFT}" font-size="{SUB}" font-family="{SANS}">random forests — faster, cheaper,</text>')
+    d.raw(f'<text x="{x + 12}" y="210" fill="{SOFT}" font-size="{SUB}" font-family="{SANS}">interpretable, hard to beat here.</text>')
+    d.node(x, 232, w, h, "large or raw perceptual data",
+           "images, audio, video, free text — millions",
+           tag="deep learning dominates", focal=True)
+    d.raw(f'<text x="{x + 12}" y="362" fill="{SOFT}" font-size="{SUB}" font-family="{SANS}">nobody can hand-write the features —</text>')
+    d.raw(f'<text x="{x + 12}" y="384" fill="{SOFT}" font-size="{SUB}" font-family="{SANS}">which pixels make "a cat"? Learned wins.</text>')
+    return d
+
+
+def _neuron_flow(d: Diagram, inputs: list[tuple[str, str, str]], act: str, out_name: str, out_sub: str) -> None:
+    """Inputs (and the bias) on the left, each with its own nested L-route into a
+    separate port on the top edge of the sum box, so no two arrows share a stretch.
+    Each arrow carries its weight as a masked label just after it leaves its box."""
+    x, w, h, gap = 24, 208, 60, 20
+    sx, sw, sy = 264, 192, 380            # sum box: below every input row
+    ports = [sx + 16 + 32 * k for k in range(len(inputs))][::-1]  # top input -> farthest port
+    for k, (name, sub, weight) in enumerate(inputs):
+        y0 = 24 + k * (h + gap)
+        ymid = y0 + h // 2
+        d.path(f"M{x + w},{ymid} L{ports[k]},{ymid} L{ports[k]},{sy - 2}")
+        d.label(x + w + 10, ymid - 24, weight)
+        d.node(x, y0, w, h, name, sub)
+    d.node(sx, sy, sw, h, "z = +1.40", "w·x + b", focal=True)
+    oy = sy + h + 56
+    cx = sx + sw // 2
+    d.path(f"M{cx},{sy + h} L{cx},{oy - 2}", focal=True)
+    d.label(cx - 14, sy + h + 20, act, "end")
+    d.node(sx, oy, sw, h, out_name, out_sub, focal=True)
+
+
+def neuron_anatomy() -> Diagram:
+    d = Diagram("l03-neuron-anatomy", "One neuron: weighted sum, bias, activation",
+                "Three weighted inputs and a bias are added into a score z = 1.40, which the activation tanh turns into the output 0.885; each input arrow is labelled with its weight.",
+                480, 576, "Data flow")
+    _neuron_flow(d, [("x1 = 3.0", "suspicious words", "×0.5"), ("x2 = 2.0", "length / 100", "×0.3"),
+                     ("x3 = 1.0", "unknown sender", "×0.8"), ("b = −1.5", "bias", "+")],
+                 "tanh", "out = 0.885", "a confidence")
+    return d
+
+
+def perceptron_anatomy() -> Diagram:
+    """Same layout as neuron_anatomy(); the only visible difference is the
+    final box: a hard threshold producing a verdict, not a smooth activation
+    producing a confidence. Keeps Lesson 02's hard→smooth contrast visual."""
+    d = Diagram("l03-perceptron-anatomy", "The perceptron: weighted sum, bias, hard threshold",
+                "Three weighted inputs and a bias are added into a score z = 1.40, which the hard threshold turns into the verdict 1 (spam); the layout matches the modern-neuron diagram except the final box, which is a step instead of tanh.",
+                480, 576, "Data flow")
+    _neuron_flow(d, [("x1 = 3.0", "suspicious words", "×0.5"), ("x2 = 2.0", "email length", "×0.3"),
+                     ("x3 = 1.0", "unknown sender", "×0.8"), ("b = −1.5", "bias", "+")],
+                 "step", "out = 1", "a verdict: spam")
+    return d
+
+
+def hard_vs_smooth() -> Diagram:
+    d = Diagram("l03-hard-vs-smooth", "Why the switch must be smooth to learn",
+                "Side by side: the hard step function is flat except for one cliff, so nudging a weight either changes nothing or everything; tanh rises smoothly, so every nudge has a proportional, learnable effect.",
+                480, 460, "Line chart")
+    # Two panels sharing one canvas: left = step, right = tanh. z in [-3, 3].
+    panel_w, gap = 176, 48
+    top, bot = 72, 344          # plot y-range (maps output 1..0 for step, 1..-1 for tanh)
+    p1x, p2x = 32, 32 + panel_w + gap
+    zmax = 3.0
+
+    def zx(p, z):
+        return p + (z + zmax) / (2 * zmax) * panel_w
+
+    def step_y(v):  # v in {0,1}
+        return bot if v == 0 else top
+
+    def tanh_y(v):  # v in [-1,1]
+        return (top + bot) / 2 - v / 2 * (bot - top)
+
+    # Panels: axes.
+    for p in (p1x, p2x):
+        d.raw(f'<path d="M{p},{top - 24} L{p},{bot} L{p + panel_w},{bot}" fill="none" stroke="{RULE_SOLID}" stroke-width="1"/>')
+        d.raw(f'<text x="{p + panel_w / 2:.0f}" y="{bot + 26}" fill="{SOFT}" font-size="{LABEL}" font-family="{MONO}" text-anchor="middle">z</text>')
+        d.raw(f'<text x="{p + 8}" y="{top - 8}" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="start" letter-spacing="0.06em">out</text>')
+    # Left: step function — flat 0, cliff at z=0, flat 1.
+    d.raw(f'<path d="M{zx(p1x, -zmax):.1f},{step_y(0)} L{zx(p1x, 0):.1f},{step_y(0)} '
+          f'L{zx(p1x, 0):.1f},{step_y(1)} L{zx(p1x, zmax):.1f},{step_y(1)}" '
+          f'fill="none" stroke="{ACCENT}" stroke-width="2"/>')
+    # Right: tanh curve.
+    pts = []
+    for i in range(0, 121):
+        z = -zmax + i * 2 * zmax / 120
+        pts.append(f"{'M' if i == 0 else 'L'}{zx(p2x, z):.2f},{tanh_y(math.tanh(z)):.2f}")
+    d.raw(f'<path d="{"".join(pts)}" fill="none" stroke="{ACCENT}" stroke-width="2"/>')
+    # Panel titles and annotations.
+    d.raw(f'<text x="{p1x + panel_w / 2:.0f}" y="{top - 38}" fill="{INK}" font-size="{NAME}" font-weight="600" font-family="{SANS}" text-anchor="middle">hard: step(z)</text>')
+    d.raw(f'<text x="{p2x + panel_w / 2:.0f}" y="{top - 38}" fill="{INK}" font-size="{NAME}" font-weight="600" font-family="{SANS}" text-anchor="middle">smooth: tanh(z)</text>')
+    # Annotations under the curves (short enough to stay inside the panels).
+    d.raw(f'<text x="{p1x + panel_w / 2:.0f}" y="{bot + 52}" fill="{MUTED}" font-size="{SUB}" font-family="{SANS}" text-anchor="middle">flat, then a cliff</text>')
+    d.raw(f'<text x="{p2x + panel_w / 2:.0f}" y="{bot + 52}" fill="{MUTED}" font-size="{SUB}" font-family="{SANS}" text-anchor="middle">a slope everywhere</text>')
+    # Nudge illustration: a horizontal nudge of z from 1.4 to 2.0 (the worked
+    # example), drawn just under each curve so the eye reads the output change.
+    for p, fy in ((p1x, lambda z: step_y(1)), (p2x, lambda z: tanh_y(math.tanh(z)))):
+        x0, x1 = zx(p, 1.4), zx(p, 2.0)
+        y = fy(1.4) + 16
+        d.raw(f'<path d="M{x0:.1f},{y:.1f} L{x1:.1f},{y:.1f}" fill="none" stroke="{MUTED}" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrow)"/>')
+    return d
+
+
+# Slug registry — single source of truth; check_export reads this.
+BUILDERS = [
+    "l01-features-shift",
+    "l01-when-dl",
+    "l02-derivative-slope",
+    "l02-chain-rule-steps",
+    "l03-neuron-anatomy",
+    "l03-perceptron-anatomy",
+    "l03-hard-vs-smooth",
+]
+
+
 def main() -> None:
-    for build in (derivative_slope, chain_rule_steps):
+    for build in (features_shift, when_dl, derivative_slope, chain_rule_steps,
+                  neuron_anatomy, perceptron_anatomy, hard_vs_smooth):
         print("wrote", build().write().name)
 
 

@@ -1,13 +1,13 @@
-# Lesson 01 — Answer key
+# Lesson 02 — Answer key
 
-Back to [Lesson 01](../lessons/01-just-enough-calculus.md).
+Back to [Lesson 02](../lessons/02-just-enough-calculus.md).
 
 ## Exercise: follow the derivative down
 
-Reference solution: `exercises/solutions/l01_descent_log.py` (Python 3.10+, standard library only, well under one second).
+Reference solution: `exercises/solutions/l02_descent_log.py` (Python 3.10+, standard library only, well under one second).
 
 ```bash
-python exercises/solutions/l01_descent_log.py
+python exercises/solutions/l02_descent_log.py
 ```
 
 **Reference output** (measured 2026-12-15 with Python 3.12):
@@ -69,5 +69,5 @@ step           w        L(w)       L'(w)
 | Hand check | The learner predicted \(w_1 = 0 - 0.1\times(-6) = 0.6\) and \(w_2 = 0.6 - 0.1\times(-4.8) = 1.08\) before running. |
 | Correct signs | The update is \(w \leftarrow w - \eta L'(w)\). A learner who *adds* will see the η=0.1 run diverge — that is the most instructive wrong answer; have them print the sign of \(L'\). |
 | η = 1.1 diagnosis | States overshoot/oscillation with growing amplitude, not just "diverges." |
-| Interpretation | Each sentence connects the *observed* endpoint to the step size's role, per the lesson's Lesson-04 preview. |
+| Interpretation | Each sentence connects the *observed* endpoint to the step size's role, per the lesson's Lesson-05 preview. |
 | Common mistake | Reporting only the final \(w\) without the \(L\) column; the loss column is what makes the divergence visible. |
