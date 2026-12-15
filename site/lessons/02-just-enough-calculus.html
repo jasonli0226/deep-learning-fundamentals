@@ -118,13 +118,13 @@ step           w        f(w)        slope
 </section>
 <section class="example" aria-labelledby="worked-example--the-chain-rule-by-hand"><h2 id="worked-example--the-chain-rule-by-hand">Worked example — the chain rule, by hand</h2>
 <p>Compute \(g'(1.5)\) for \(g(w) = \tanh(3w)\), by hand:</p>
-<table><thead><tr><th>Step</th><th>Computation</th><th>Value</th></tr></thead><tbody>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>Step</th><th>Computation</th><th>Value</th></tr></thead><tbody>
 <tr><td>Inner quantity</td><td>u = 3 × 1.5</td><td>4.5</td></tr>
 <tr><td>Output</td><td>tanh(4.5)</td><td>0.99975</td></tr>
 <tr><td>Inner slope</td><td>du/dw</td><td>3</td></tr>
 <tr><td>Outer slope</td><td>1 − tanh²(4.5)</td><td>0.000494</td></tr>
 <tr><td><strong>Chain rule</strong></td><td>3 × 0.000494</td><td><strong>0.001481</strong></td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>(The math appears as plain text here to keep the table narrow on a phone; the same expressions are typeset in the key-concepts sections above.)</p>
 <p>Verify numerically (third table of the script's output): secant slopes converge to 0.001481 as \(h\) shrinks. Two things to notice:</p>
 <ul><li><strong>Small slopes multiply into smaller ones.</strong> The near-flat outer step crushed a ×3 amplification down to almost nothing. In Lesson 06 this exact mechanism — products of many small slopes — is why deep networks can be hard to train.</li><li><strong>The derivative is local.</strong> At \(w = 0\) the same function has slope 3, not 0.0015. A derivative is a statement about <em>right here</em>, and it expires the moment the parameters change.</li></ul>

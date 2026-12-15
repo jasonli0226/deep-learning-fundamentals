@@ -43,7 +43,7 @@
 <blockquote><p>v3 changes (owner feedback): old Lesson 01 was calculus-first — the worst opening for a rusty-math learner (highest anxiety, no motivation). New Lesson 01 is "Why deep learning?" (no math): the hand-crafted-features → learned-features shift, where DL wins and where it doesn't. Calculus becomes Lesson 02, framed as the tool the machine needs. Later lessons renumber by one (old 02–08 → new 03–09); capstone unchanged. Published files renamed accordingly (lessons, visuals, images, code, answer keys, review files keep their review text).</p></blockquote>
 <blockquote><p>v2 changes (reviewer feedback): (1) calculus lesson gains a prerequisite self-check and a math refresher box for a rusty-math learner, 1 h → 1.5 h; (2) the neuron lesson gains a perceptron anatomy diagram, a perceptron learning-rule sidebar, and one external historical image — now <strong>embedded and verified</strong> (public domain Navy photo, bibliography <a class="cite" href="references/bibliography.html#ref-13">[13]</a>); (3) §11 external-image plan replaces the blanket "no external images."</p></blockquote>
 <section aria-labelledby="1-learner-profile-confirmed-at-intake-2026-12-15"><h2 id="1-learner-profile-confirmed-at-intake-2026-12-15">1. Learner profile (confirmed at intake, 2026-12-15)</h2>
-<table><thead><tr><th></th><th>Detail</th><th>Basis</th></tr></thead><tbody>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th></th><th>Detail</th><th>Basis</th></tr></thead><tbody>
 <tr><td>Role</td><td>Developer / technical professional; self-study</td><td><strong>Stated</strong></td></tr>
 <tr><td>Purpose</td><td>Deep learning fundamentals for personal understanding <strong>and explaining to others</strong> (colleagues, informal whiteboard/conversation level)</td><td><strong>Stated</strong></td></tr>
 <tr><td>Math</td><td>Rusty calculus; vague knowledge of vectors/matrices; no ML background</td><td><strong>Stated</strong></td></tr>
@@ -53,7 +53,7 @@
 <tr><td>Depth</td><td>A few core ideas in depth; architecture zoo (CNNs, RNNs, transformers) reduced to a "what's next" pointer</td><td><strong>Stated</strong></td></tr>
 <tr><td>Per lesson</td><td>An "explain it in your own words" checkpoint <strong>and</strong> a mini teaching exercise, every lesson</td><td><strong>Stated</strong></td></tr>
 <tr><td>Likely misconceptions</td><td>Confusing backprop with gradient descent; "the network tries out answers"; notation anxiety at backprop; bigger models are automatically better</td><td><strong>Stated at intake</strong></td></tr>
-</tbody></table>
+</tbody></table></div>
 <p><strong>Inferred (labeled; confirm during Lesson 01 review):</strong></p>
 <ul><li>Motivation is partly career growth; foundation for later ML work.</li><li>Comfortable reading code but prefers runnable snippets over long notebooks.</li><li>Enjoys analogy-first teaching but distrusts analogies that are hand-wavy — so every analogy is followed by "where it breaks" and the precise model.</li><li><strong>Added in v3 (owner feedback, 2026-12-15):</strong> a rusty-math learner needs motivation before tools — open with <em>why deep learning exists</em>, not with calculus; math arrives as the means to an end.</li></ul>
 <p><strong>Success criteria for the reviewer</strong> (copied into §Study goal below): each lesson ends with an "explain it in your own words" checkpoint the reviewer must be able to answer <strong>without reading notes</strong>.</p>
@@ -69,17 +69,17 @@
 <p><strong>Success criteria</strong> (reviewer-checkable):</p>
 <ol><li><p>Explains the shift from hand-crafted features to learned representations, and when deep learning is (and is not) the right tool, without reading notes.</p></li><li><p>Explains what a neuron computes and why layers/networks can represent non-linear functions, without reading notes.</p></li><li><p>Explains what a loss function measures and how gradient descent uses it, correctly using the terms <em>parameter</em>, <em>loss</em>, <em>gradient</em>, <em>learning rate</em>.</p></li><li><p>Derives backpropagation by hand on a tiny 2-neuron network with concrete numbers and explains the chain rule's role — and distinguishes backprop (gradient computation) from gradient descent (update rule).</p></li><li><p>Explains why a model can fail on new data (overfitting) and names at least two practical remedies, with reasoning for when each applies.</p></li></ol>
 <p><strong>Performance task:</strong> A written explainer (~1,500–2,500 words), "How neural networks actually learn — and why," for a colleague audience, containing the learner's own worked numeric backprop example — plus a short live explanation session where a reviewer checks it against the criteria above.</p>
-<table><thead><tr><th>Criterion</th><th>Addressed by</th></tr></thead><tbody>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>Criterion</th><th>Addressed by</th></tr></thead><tbody>
 <tr><td>1 — why DL, when it wins/loses</td><td>Lesson 01; Capstone</td></tr>
 <tr><td>2 — neuron computation, non-linearity</td><td>Lessons 02, 03, 04</td></tr>
 <tr><td>3 — loss, gradient descent vocabulary</td><td>Lessons 03, 04, 05</td></tr>
 <tr><td>4 — backprop by hand, chain rule, backprop ≠ gradient descent</td><td>Lessons 02, 05, 06</td></tr>
 <tr><td>5 — overfitting and remedies</td><td>Lessons 07, 08; Capstone</td></tr>
-</tbody></table>
+</tbody></table></div>
 </section>
 <section aria-labelledby="5-lesson-sequence"><h2 id="5-lesson-sequence">5. Lesson sequence</h2>
 <p>Dependency order is linear; each lesson assumes all earlier ones. Times are reading + activity + exercise, matching the 45–60 min session format.</p>
-<table><thead><tr><th>#</th><th>Lesson</th><th>Est. time</th><th>Core question</th></tr></thead><tbody>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>#</th><th>Lesson</th><th>Est. time</th><th>Core question</th></tr></thead><tbody>
 <tr><td>01</td><td>Why deep learning? From hand-crafted features to learned ones</td><td>1 h</td><td>Why did the field switch from hand-crafted features + traditional ML to learning the features themselves — and when is DL the wrong tool?</td></tr>
 <tr><td>02</td><td>Just enough calculus: the derivative and the chain rule</td><td>1.5 h</td><td>What does a derivative tell you, and why does the chain rule let you differentiate a pipeline of small steps?</td></tr>
 <tr><td>03</td><td>One neuron, one decision</td><td>1 h</td><td>What does a single neuron actually compute, and why is a smooth (not hard) threshold the key to learning?</td></tr>
@@ -91,7 +91,7 @@
 <tr><td>09</td><td>What's next: architectures and where the fundamentals go</td><td>0.5 h</td><td>Where do CNNs, RNNs, and transformers fit on top of what you now know?</td></tr>
 <tr><td>—</td><td>Capstone: the explainer</td><td>1.5 h</td><td>Can you teach it back?</td></tr>
 <tr><td></td><td><strong>Total</strong></td><td><strong>≈ 13 h</strong></td><td></td></tr>
-</tbody></table>
+</tbody></table></div>
 <h3 id="lesson-details">Lesson details</h3>
 <p>Each lesson contains: objectives, prerequisites, intuition, analogy + its limits, key concepts, worked example, ≥2 visuals, practical activity, self-check, exercise, "explain it in your own words" checkpoint + mini teaching task, summary, references.</p>
 <h4 id="01--why-deep-learning-from-hand-crafted-features-to-learned-ones-1-h">01 — Why deep learning? From hand-crafted features to learned ones (1 h)</h4>
@@ -173,7 +173,7 @@ batch ─► epoch ───────────┘
 <p>(<code>dl-exists-why</code> and <code>learned-representation</code> are the two new Lesson 01 concepts; they feed everything downstream as the motivational frame and are added to <code>ontology.yml</code> when Lesson 01 is drafted.)</p>
 </section>
 <section aria-labelledby="10-misconceptions-to-target"><h2 id="10-misconceptions-to-target">10. Misconceptions to target</h2>
-<table><thead><tr><th>Misconception</th><th>Lesson</th><th>Correction strategy</th></tr></thead><tbody>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>Misconception</th><th>Lesson</th><th>Correction strategy</th></tr></thead><tbody>
 <tr><td>"The network tries out answers / looks things up"</td><td>03, 05, 08</td><td>Make the arithmetic the star: the network <em>is</em> a fixed formula; learning is only the formula's parameters changing.</td></tr>
 <tr><td>Confusing backpropagation with gradient descent</td><td>05, 06</td><td>Two different questions: "who's to blame?" (backprop computes) vs "what do we do about it?" (descent acts). Diagram + exercise forces the distinction.</td></tr>
 <tr><td>Notation anxiety at backprop</td><td>02, 06</td><td>Every derivative is introduced as a concrete question about a concrete number before any ∂ symbol is shown; the 2-neuron example keeps working memory load low.</td></tr>
@@ -181,7 +181,7 @@ batch ─► epoch ───────────┘
 <tr><td>"Training loss = the model is good"</td><td>07, capstone</td><td>Train/val divergence shown, not just stated; capstone requires a real example from the learner's own run.</td></tr>
 <tr><td>"Backprop is magic / the framework does it"</td><td>06, 08</td><td>The hand derivation comes first; the framework's autograd is introduced <em>as a check</em>, not as a replacement.</td></tr>
 <tr><td>"Deep learning is always the right tool" (added v3)</td><td>01, 09, capstone</td><td>Lesson 01's when-it-doesn't-win section; capstone explainer must include one case where classical ML is the better choice.</td></tr>
-</tbody></table>
+</tbody></table></div>
 </section>
 <section aria-labelledby="11-planned-evidence-summary"><h2 id="11-planned-evidence-summary">11. Planned evidence summary</h2>
 <p>Verified this session (see <code>references/bibliography.md</code>): <a class="cite" href="references/bibliography.html#ref-1">[1]</a><a class="cite" href="references/bibliography.html#ref-2">[2]</a><a class="cite" href="references/bibliography.html#ref-3">[3]</a><a class="cite" href="references/bibliography.html#ref-4">[4]</a><a class="cite" href="references/bibliography.html#ref-5">[5]</a><a class="cite" href="references/bibliography.html#ref-7">[7]</a><a class="cite" href="references/bibliography.html#ref-8">[8]</a><a class="cite" href="references/bibliography.html#ref-9">[9]</a>, <a class="cite" href="references/bibliography.html#ref-10">[10]</a> PyTorch docs (2.15 pages, 2026-12-15), <a class="cite" href="references/bibliography.html#ref-11">[11]</a> He et al. (arXiv abstract), <a class="cite" href="references/bibliography.html#ref-12">[12]</a> Hornik et al. (Crossref; theorem conditions caveated — squashing activation, compact sets; ReLU not covered by 1989 theorem), and <a class="cite" href="references/bibliography.html#ref-13">[13]</a> (Mark I perceptron photograph — public domain, license/URL/access date verified 2026-12-15; embedded in Lesson 03). Pending: <a class="cite" href="references/bibliography.html#ref-6">[6]</a> Minsky &amp; Papert remains <strong>P</strong> (book not fetchable; XOR section unverified; AI-winter causality is a later interpretation — phrase accordingly in Lesson 04). Local PyTorch behavior check still planned before Lessons 06/08 publish. <strong>Lesson 01 also cites <a class="cite" href="references/bibliography.html#ref-1">[1]</a><a class="cite" href="references/bibliography.html#ref-2">[2]</a> for the DL-vs-classical claims</strong> (Goodfellow Ch. 5 on the history/motivation; d2l.ai Ch. 1 on where DL excels); a per-claim check happens when Lesson 01 is drafted.</p>

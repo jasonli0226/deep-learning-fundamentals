@@ -67,22 +67,22 @@
 <p><strong>What the diagram shows:</strong> the three features enter on the left with the feature meanings as sublabels; the weights and bias combine them into the score \(z = +1.40\); the activation turns the score into the output. Text alternative: the worked example below computes the same numbers.</p>
 <h3 id="2-worked-example--one-email-by-hand">2. Worked example — one email, by hand</h3>
 <p>With weights \(w = (0.5,\ 0.3,\ 0.8)\), bias \(b = -1.5\), and the email \((x_1, x_2, x_3) = (3.0,\ 2.0,\ 1.0)\):</p>
-<table><thead><tr><th>Step</th><th>Computation</th><th>Value</th></tr></thead><tbody>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>Step</th><th>Computation</th><th>Value</th></tr></thead><tbody>
 <tr><td>Suspicious words</td><td>0.5 × 3.0</td><td>1.50</td></tr>
 <tr><td>Length</td><td>0.3 × 2.0</td><td>0.60</td></tr>
 <tr><td>Unknown sender</td><td>0.8 × 1.0</td><td>0.80</td></tr>
 <tr><td>Bias</td><td>+ (−1.5)</td><td>−1.50</td></tr>
 <tr><td><strong>Score</strong></td><td>\(z = 1.50 + 0.60 + 0.80 − 1.50\)</td><td><strong>+1.40</strong></td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Everything so far is a straight line through the parameters — the bias is just one more term. The decision happens in the activation. Two candidate activations:</p>
 <ul><li><strong>Hard threshold (the McCulloch–Pitts / perceptron switch <a class="cite" href="../references/bibliography.html#ref-4">[4]</a><a class="cite" href="../references/bibliography.html#ref-5">[5]</a>):</strong> output 1 if \(z &gt; 0\), else 0. Here: \(z = +1.40 &gt; 0\), so <strong>verdict: spam</strong>.</li><li><strong>Smooth activation (\(\tanh\)):</strong> output \(\tanh(1.40) = +0.885\) — spam <em>with confidence</em> 0.885. (As Lesson 02 said: an S-shaped curve that squashes any input into \((-1, 1)\).)</li></ul>
 <p>Both "decide" the same way here. The difference is what happens when you try to <em>train</em> them.</p>
 <h3 id="3-the-complication-a-hard-switch-cannot-learn-by-nudging">3. The complication: a hard switch cannot learn by nudging</h3>
 <p>Training means nudging a weight and asking Lesson 02's question: <em>did the output get better, and by how much?</em> Watch what each activation answers. Nudge \(w_1\) by \(+0.1\):</p>
-<table><thead><tr><th>Activation</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>Activation</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>
 <tr><td>hard step</td><td>1.0</td><td>1.0</td><td>0 — <strong>nothing</strong></td></tr>
 <tr><td>\(\tanh\)</td><td>0.8854</td><td>0.9354</td><td>+0.0501 — <strong>a little</strong></td></tr>
-</tbody></table>
+</tbody></table></div>
 <div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-text">One email through the same weights, two activations:
   z = 0.5*3.0 + 0.3*2.0 + 0.8*1.0 + (-1.5) = +1.40
   hard step(z)   = 1.0   (verdict: spam or not)

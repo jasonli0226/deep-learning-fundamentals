@@ -90,13 +90,13 @@ step           w        L(w)       L&#x27;(w)
 <ul><li><strong>η = 0.1:</strong> \(w\) climbs smoothly from 0 toward 3 and \(L\) falls from 9 to 0.10 after 10 steps; the fixed step size means progress slows as the slope flattens near the minimum. Sensible: steady, stable.</li><li><strong>η = 1.1:</strong> each step overshoots the minimum and lands <em>farther out</em> on the other side; \(w\) oscillates with growing amplitude (\(0 \to 6.6 \to -1.32 \to 8.18 \dots\)) and \(L\) <em>increases</em> (9 → 345). The step size is larger than the curvature can absorb, so descent becomes divergence.</li><li><strong>η = 0.01:</strong> same direction, no overshoot, but after 10 steps \(w\) has only reached 0.55 and \(L\) is still 6.01 — a third of the way from 9 to 0 after 10 steps. Stable but slow: the step size controls both speed and stability, and the exercise makes the trade-off visible in numbers.</li></ul>
 </section>
 <section aria-labelledby="grading-notes"><h2 id="grading-notes">Grading notes</h2>
-<table><thead><tr><th>Criterion</th><th>Meets it when</th></tr></thead><tbody>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>Criterion</th><th>Meets it when</th></tr></thead><tbody>
 <tr><td>Hand check</td><td>The learner predicted \(w_1 = 0 - 0.1\times(-6) = 0.6\) and \(w_2 = 0.6 - 0.1\times(-4.8) = 1.08\) before running.</td></tr>
 <tr><td>Correct signs</td><td>The update is \(w \leftarrow w - \eta L'(w)\). A learner who <em>adds</em> will see the η=0.1 run diverge — that is the most instructive wrong answer; have them print the sign of \(L'\).</td></tr>
 <tr><td>η = 1.1 diagnosis</td><td>States overshoot/oscillation with growing amplitude, not just "diverges."</td></tr>
 <tr><td>Interpretation</td><td>Each sentence connects the <em>observed</em> endpoint to the step size's role, per the lesson's Lesson-05 preview.</td></tr>
 <tr><td>Common mistake</td><td>Reporting only the final \(w\) without the \(L\) column; the loss column is what makes the divergence visible.</td></tr>
-</tbody></table>
+</tbody></table></div>
 </section>
 
     </article>
