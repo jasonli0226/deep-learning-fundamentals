@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{PAGE_TITLE}} · {{TOPIC_TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="stylesheet" href="{{ROOT}}styles.css">
+</head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell">
+      <p class="eyebrow">{{TOPIC_TITLE}}</p>
+      <nav aria-label="Course navigation">{{HEADER_NAV}}</nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <article class="lesson">
+{{CONTENT}}
+{{PAGER}}
+    </article>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><p>{{TOPIC_TITLE}} · <a href="{{ROOT}}index.html">Course contents</a> · <a href="{{ROOT}}references/bibliography.html">References</a></p></div></footer>
+{{SCRIPTS}}
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
+    }));
+  </script>
+</body>
+</html>

@@ -1,5 +1,51 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Research Log · Fundamental Deep Learning: How Neural Networks Actually Learn</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><div class="shell"><p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p><nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav></div></header><main id="main-content" class="shell"><article class="lesson"><h1 id="research-log--deep-learning-fundamentals">Research log — deep-learning-fundamentals</h1>
-<h2 id="2026-12-15--outline-gate-research-pass">2026-12-15 — Outline-gate research pass</h2>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research log — deep-learning-fundamentals · Fundamental Deep Learning: How Neural Networks Actually Learn</title>
+  <meta name="description" content="Fundamental Deep Learning: How Neural Networks Actually Learn">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell">
+      <p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p>
+      <nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <article class="lesson">
+<h1 id="research-log--deep-learning-fundamentals">Research log — deep-learning-fundamentals</h1>
+<section aria-labelledby="2026-12-15--lesson-01-pre-draft-research-pass"><h2 id="2026-12-15--lesson-01-pre-draft-research-pass">2026-12-15 — Lesson 01 pre-draft research pass</h2>
+<ul><li><strong><a class="cite" href="../references/bibliography.html#ref-1">[1]</a> Goodfellow Ch. 1 → verified for Lesson 01's claims.</strong> Fetched <code>contents/intro.html</code> (official free HTML, 2026-12-15). Confirmed the needed passages: the cesarean/MRI example showing predictions "depend on the representation"; "many artificial intelligence tasks can be solved by designing the right set of features to extract for that task, then providing these features to a simple machine learning algorithm"; "one solution ... is to use machine learning to discover not only the mapping from representation to output but also the representation itself. This approach is known as representation learning"; "learned representations often result in much better performance than can be obtained with hand-designed representations"; "manually designing features for a complex task requires a great deal of human time and effort; it can take decades for an entire community of researchers"; deep learning "enables the computer to build complex concepts out of simpler concepts" (edges → contours → parts → objects in Fig. 1.2's description). Lesson 01 paraphrases these; the "edges → parts → objects" folklore framing is labeled as such in the lesson.</li><li><strong><a class="cite" href="../references/bibliography.html#ref-2">[2]</a> d2l.ai Ch. 1 → verified for Lesson 01's claims.</strong> Fetched <code>chapter_introduction/index.html</code> (2026-12-15). Confirmed: the 1995–2005 period when neural networks "largely lost out to kernel methods, decision trees, and graphical models"; the data/compute/GPU reversal; AlexNet 2012 cutting ImageNet top-5 error "from roughly 26% to 15%" with "learned filters trained directly on pixels outperform[ing] decades of hand-engineered vision pipelines"; end-to-end representation learning as the essence ("spending years hand-crafting domain-specific feature extractors, such as Canny edge detectors or SIFT descriptors ... Deep learning replaces the entire pipeline"); the humility passages (long tail, "neither magic nor incipiently sentient"). The scaling-laws material in Ch. 1 is <strong>not</strong> used in Lesson 01 (deferred; Lesson 09 may reference it).</li><li>Note: the trees-vs-neural-nets claim in Lesson 01 §4 is sourced to <a class="cite" href="../references/bibliography.html#ref-2">[2]</a> Ch. 1's "lost out to ... decision trees" historical statement plus the general when-to-use framing; a stronger tabular-specific citation (e.g., Grinsztajn et al. 2022, "Why do tree-based models still outperform deep learning on tabular data?") exists but was <strong>not</strong> added this session — flagged as an optional strengthening for the Lesson 01 review rather than silently cited.</li></ul>
+</section>
+<section aria-labelledby="2026-12-15--lesson-02-pre-draft-research-pass"><h2 id="2026-12-15--lesson-02-pre-draft-research-pass">2026-12-15 — Lesson 02 pre-draft research pass</h2>
+<ul><li><strong><a class="cite" href="../references/bibliography.html#ref-4">[4]</a> Rosenblatt 1958 → verified (V).</strong> Primary PDF (23 pp.) fetched from the Internet Archive snapshot (2026-03-07) of the UPenn copy after the live host returned 403 and common mirrors 404'd. Title page, author (Cornell Aeronautical Laboratory), and the probabilistic-model / weight-adjustment content confirmed. Note for future fetches: archive.org rate-limits aggressively (429); long backoff (5+ min) between attempts is needed.</li><li><strong><a class="cite" href="../references/bibliography.html#ref-5">[5]</a> McCulloch &amp; Pitts 1943 → verified (V).</strong> CMU mirror PDF text-extracted; confirmed the all-or-none law and neuron thresholds ("At any instant a neuron has some threshold").</li><li>Lesson 02 drafted against these plus <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. No other P-items block Lesson 02; <a class="cite" href="../references/bibliography.html#ref-12">[12]</a> (Hornik) is next, needed before Lesson 03.</li></ul>
+</section>
+<section aria-labelledby="2026-12-15--outline-gate-research-pass"><h2 id="2026-12-15--outline-gate-research-pass">2026-12-15 — Outline-gate research pass</h2>
 <p><strong>Scope:</strong> verify the primary sources needed to justify the lesson sequence and planned claims in <code>outline.md</code>. Lesson-level research continues before each lesson is drafted (as in the llm-foundations topic).</p>
 <p><strong>Intake (confirmed by requester, 2026-12-15):</strong> developer/technical professional; comfortable Python; rusty calculus, vague vectors/matrices; no ML background; goal = understand fundamentals well enough to explain to non-specialist colleagues; ~10–12 h over 3–4 weeks in 45–60 min sessions; HTML site in repo template; no GPU and no library installs; depth over breadth (architectures as a pointer lesson only); every lesson carries an "explain it in your own words" checkpoint plus a mini teaching task; capstone = written explainer (~1,500–2,500 words) with own worked backprop example + live explanation session.</p>
 <h3 id="sources-checked">Sources checked</h3>
@@ -22,4 +68,32 @@
 <h3 id="diagram-design-pipeline-confirmed-from-the-llm-foundations-topic">Diagram-design pipeline (confirmed from the llm-foundations topic)</h3>
 <p><code>visuals/build_visuals.py</code> pattern (Python, project skin tokens, accessible SVG, orthogonal connectors, masked labels, 480-wide viewBox, phone-readable font ramp) → run the skill's <code>scripts/self_check.py</code> and <code>scripts/verify_geometry.py</code> from the skill directory → export SVG into <code>images/</code> → embed via <code>visual-image</code> div in lessons. The same builder approach is reused for this topic; visuals are written per lesson before that lesson's HTML review.</p>
 <h3 id="open-research-tasks-before-drafting-the-affected-lesson">Open research tasks (before drafting the affected lesson)</h3>
-<ul><li>L02: locate and verify Rosenblatt 1958 <a class="cite" href="../references/bibliography.html#ref-4">[4]</a>; text-confirm McCulloch &amp; Pitts 1943 <a class="cite" href="../references/bibliography.html#ref-5">[5]</a> (or drop the historical anchor).</li><li>L03: fetch Hornik et al. 1989 <a class="cite" href="../references/bibliography.html#ref-12">[12]</a> for the universal-approximation sentence (or teach it as unproven intuition and cite <a class="cite" href="../references/bibliography.html#ref-1">[1]</a> only).</li><li>L05: no open items — <a class="cite" href="../references/bibliography.html#ref-3">[3]</a> confirmed; PyTorch autograd verified locally when the script is written.</li><li>L06: none open; overfitting/regularisation claims carried by <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a><a class="cite" href="../references/bibliography.html#ref-8">[8]</a>.</li><li>L07: verify init-loss ≈ −log(1/n_classes) claim empirically with the script itself (it is a derivable fact: softmax at uniform init) and record the measured value in the lesson's expected output.</li></ul></article></main><footer class="site-footer"><div class="shell"><p>Markdown is the canonical source. This HTML is a review publication.</p></div></footer><script>document.querySelectorAll('[data-copy]').forEach((button)=>button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=button.nextElementSibling;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}button.textContent='Copied';status.textContent='Copied to clipboard';setTimeout(()=>{button.textContent='Copy';status.textContent='';},1400);}catch(error){status.textContent='Select and copy the code manually.';}}));</script></body></html>
+<ul><li>L02: ~~locate and verify Rosenblatt 1958 <a class="cite" href="../references/bibliography.html#ref-4">[4]</a>; text-confirm McCulloch &amp; Pitts 1943 <a class="cite" href="../references/bibliography.html#ref-5">[5]</a>~~ — both verified 2026-12-15 (see entry above); done.</li><li>L03: fetch Hornik et al. 1989 <a class="cite" href="../references/bibliography.html#ref-12">[12]</a> for the universal-approximation sentence (or teach it as unproven intuition and cite <a class="cite" href="../references/bibliography.html#ref-1">[1]</a> only).</li><li>L05: no open items — <a class="cite" href="../references/bibliography.html#ref-3">[3]</a> confirmed; PyTorch autograd verified locally when the script is written.</li><li>L06: none open; overfitting/regularisation claims carried by <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a><a class="cite" href="../references/bibliography.html#ref-8">[8]</a>.</li><li>L07: verify init-loss ≈ −log(1/n_classes) claim empirically with the script itself (it is a derivable fact: softmax at uniform init) and record the measured value in the lesson's expected output.</li></ul>
+</section>
+
+    </article>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="../index.html">Course contents</a> · <a href="../references/bibliography.html">References</a></p></div></footer>
+
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
+    }));
+  </script>
+</body>
+</html>

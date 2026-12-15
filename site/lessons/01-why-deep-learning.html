@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why deep learning? From hand-crafted features to learned ones · Fundamental Deep Learning: How Neural Networks Actually Learn</title>
+  <meta name="description" content="Fundamental Deep Learning: How Neural Networks Actually Learn">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell">
+      <p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p>
+      <nav aria-label="Course navigation"><span></span><a href="../index.html">Course contents</a><a href="02-just-enough-calculus.html" rel="next">Next →</a></nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <article class="lesson">
+<header class="lesson-header"><p class="lesson-number">Lesson 01</p><h1 id="lesson-01--why-deep-learning-from-hand-crafted-features-to-learned-ones">Why deep learning? From hand-crafted features to learned ones</h1></header>
+<p><strong>In this topic:</strong> <a href="01-why-deep-learning.html">Lesson 01 — Why deep learning?</a> · Lesson 02 — Just enough calculus · Lesson 03 — One neuron · Lesson 04 — Layers and loss · Lesson 05 — Gradient descent · Lesson 06 — Backpropagation · Lesson 07 — Overfitting · Lesson 08 — The training loop · Lesson 09 — What's next</p>
+<hr>
+<section class="learning-card" aria-labelledby="learning-objectives"><h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lesson you can:</p>
+<ol><li><p>State the two recipes: <strong>traditional ML</strong> (a human designs the features; the model learns only the weights) and <strong>deep learning</strong> (the network learns the features and the weights together, end to end) <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</p></li><li><p>Explain <em>why</em> the switch happened: feature engineering does not scale to raw, high-dimensional data like pixels and audio — and the cost of hand-designed features grows exactly where the tasks become most valuable <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</p></li><li><p>Name two domains where deep learning dominates (vision, speech/translation) and two where it usually does not (small tabular datasets, tiny-data problems — classical methods often still win) <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</p></li><li><p>Use the term <strong>learned representation</strong> correctly — and say what "learning" must mean for it to be possible, which is the question Lesson 02 answers.</p></li></ol>
+<p><strong>Prerequisites:</strong> none beyond general software experience. This lesson has <strong>no math and no code</strong> — it exists so that everything after it has a <em>reason</em>.</p>
+<p><strong>Time:</strong> about 1 hour.</p>
+<hr>
+</section>
+<section aria-labelledby="the-question-this-course-answers"><h2 id="the-question-this-course-answers">The question this course answers</h2>
+<p>You have heard the claims: models that recognize faces, transcribe speech, translate between languages, generate text. The machinery behind all of them is <strong>deep learning</strong> — and despite the mystique, its core is one idea you can hold in your head:</p>
+<blockquote><p>Stop <em>designing</em> the important intermediate steps. Let the machine <em>learn</em> them from data.</p></blockquote>
+<p>This course explains how a machine learns those steps — all the way down to the arithmetic. But before the arithmetic, you deserve the story of <em>why anyone wanted this</em>, because the story explains the shape of everything that follows.</p>
+</section>
+<section aria-labelledby="key-concepts"><h2 id="key-concepts">Key concepts</h2>
+<h3 id="1-the-traditional-recipe-features-designed-weights-learned">1. The traditional recipe: features designed, weights learned</h3>
+<p>Almost all machine learning before deep learning followed the same two-step recipe <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>:</p>
+<ol><li><p><strong>A human designs the features.</strong> Decide what matters about each example, and write code that turns raw data into those numbers.</p></li><li><p><strong>A simple model learns the weights.</strong> A small, well-understood algorithm (logistic regression, decision trees, gradient-boosted trees) takes those numbers and learns how much each one matters.</p></li></ol>
+<figure class="embedded-visual static-visual"><img src="../images/l01-features-shift.svg" alt="Two-column comparison diagram. Left column titled traditional ML, a human designs the features: raw data flows to a box tagged human labelled hand-crafted features, designed by experts, then to a box labelled simple model, learns the weights, then to a decision box. Right column titled deep learning, the network learns the features: raw data flows through two boxes tagged learned, learned layer 1 and learned layer 2, into a decision box with no feature design step. A bottom strip states the shift: hand-crafted to learned; every upstream step becomes learnable, given enough data." loading="lazy"><figcaption>Figure: the same task, two recipes. In traditional ML the boundary between human work and learning sits high; deep learning moves the boundary so that everything upstream of the decision is learned. Self-authored with diagram-design; source <code>visuals/l01-features-shift.html</code>.</figcaption></figure>
+<p><strong>What the diagram shows:</strong> the same pipeline drawn twice. On the left, only the final weighting step is learned — everything above it is human design. On the right, the intermediate layers are part of the learned system. The single sentence version: <strong>deep learning moves the human-designed/learned boundary from "just above the decision" down to "just above the raw data."</strong> Text alternative: the two columns listed above.</p>
+<p>This recipe is not stupid — it is excellent, and for many problems it is still the right choice. Our course's own running example starts here.</p>
+<p><strong>The email filter, traditional edition (illustrative).</strong> To build a spam flag the 2005 way: a human decides that suspicious words, message length, and unknown senders matter; writes code to count them; and a logistic regression learns how much each counts. The features are <em>designed by understanding what spam looks like</em>. The model only fills in the numbers <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>.</p>
+<h3 id="2-where-the-recipe-breaks-features-nobody-can-write">2. Where the recipe breaks: features nobody can write</h3>
+<p>The recipe's power is human insight; its ceiling is also human insight. Two things break it:</p>
+<p><strong>Raw, high-dimensional inputs.</strong> A row of a spreadsheet has a handful of columns — a human can look at them and know which matter. A photograph has millions of pixels, and <em>no single pixel means anything</em>. What makes "a cat" is a pattern spread across thousands of pixels: edges, textures, ear shapes, whisker arrangements. Nobody can write <code>if</code>-conditions for that. The same is true for audio waveforms and free text <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</p>
+<p>Before deep learning, the vision community spent <strong>decades</strong> hand-engineering feature extractors — filters and descriptors like Canny edges (1986) and SIFT keypoints (2004) — to convert raw pixels into something a classifier could use <a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. It worked, sort of. But each new task meant new years of expert labor, and the ceiling stayed low.</p>
+<p><strong>The cost curve points the wrong way.</strong> Hand-designing features takes expert human time, and the tasks where machine learning is most valuable (perception, language) are exactly the tasks where features are hardest to design <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>. So as ambition grew, the traditional recipe got <em>more</em> expensive rather than better — a bad trade.</p>
+<h3 id="3-the-deep-learning-bet-learn-the-features-too">3. The deep-learning bet: learn the features too</h3>
+<p>Deep learning's proposal is blunt: make the intermediate features themselves <strong>parameters of the model</strong> and learn them from data, the same way the weights were always learned <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. A deep network is a stack of simple, trainable layers; each layer transforms its input into a slightly more useful representation, and the whole stack is tuned jointly toward the final task <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>.</p>
+<p>This is the meaning of the phrase <strong>learned representation</strong>: an intermediate description of the data that was <em>discovered by training</em>, not designed by a person. In vision networks the lower layers reliably learn edge- and texture-like detectors, and higher layers compose them into part- and object-like detectors — the folklore summary "edges → parts → objects" is broadly right, though the learned hierarchy is messier than the slogan suggests <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</p>
+<figure class="embedded-visual static-visual"><img src="../images/l01-when-dl.svg" alt="Rule-of-thumb strip in two stacked bands. Top band, tagged classical ML often wins: small, structured tabular data — rows of counts, prices, sensor readings, often under about ten thousand rows; below it, gradient-boosted trees, logistic regression, and random forests — faster, cheaper, interpretable, and hard to beat here. Bottom band, tagged deep learning dominates: large or raw perceptual data — images, audio, video, free text, millions of examples; below it, nobody can hand-write the features — which pixels make a cat? Learned wins." loading="lazy"><figcaption>Figure: a rule of thumb, not a law — deep learning earns its complexity only where features cannot be hand-written or data is abundant. Self-authored with diagram-design; source <code>visuals/l01-when-dl.html</code>.</figcaption></figure>
+<p><strong>What the diagram shows:</strong> the decision strip. Deep learning is not a universal upgrade; it is a trade. Its costs — lots of data, lots of compute, poor interpretability — buy the ability to learn features nobody could design. Where features <em>are</em> designable and data is small, classical methods are usually faster, cheaper, and easier to interpret — and often more accurate <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. Text alternative: the two bands, as written above.</p>
+<h3 id="4-the-honest-ledger-what-the-bet-costs">4. The honest ledger: what the bet costs</h3>
+<p>Saying "deep learning won" without the costs is marketing, not teaching. The ledger:</p>
+<table><thead><tr><th></th><th>Traditional ML</th><th>Deep learning</th></tr></thead><tbody>
+<tr><td>Feature design</td><td>Human, per task</td><td>Learned from data <a class="cite" href="../references/bibliography.html#ref-1">[1]</a></td></tr>
+<tr><td>Data appetite</td><td>Works on hundreds of rows</td><td>Usually wants thousands to millions <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a></td></tr>
+<tr><td>Compute</td><td>Modest</td><td>Large (GPUs) <a class="cite" href="../references/bibliography.html#ref-2">[2]</a></td></tr>
+<tr><td>Interpretability</td><td>Features are human-readable</td><td>Learned features are not <a class="cite" href="../references/bibliography.html#ref-1">[1]</a></td></tr>
+<tr><td>Best territory</td><td>Small/medium tabular data</td><td>Raw perceptual data, large datasets <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a></td></tr>
+</tbody></table>
+<p>Two rows of that table are worth dwelling on. <strong>Interpretability is a real loss:</strong> the traditional spam filter can tell you <em>why</em> (too many suspicious words); a learned model mostly cannot. And <strong>"not automatically better" is the misconception this course plants first</strong> — on small tabular problems, gradient-boosted trees routinely beat neural networks, and reaching for deep learning there is a beginner's error <a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. Lesson 07 will make "bigger ≠ better" concrete with a deliberate overfitting demo.</p>
+<h3 id="5-where-the-bet-paid-the-shift-in-one-paragraph">5. Where the bet paid: the shift in one paragraph</h3>
+<p>The bet paid off where the old recipe was weakest. In vision, a deep network trained directly on pixels decisively outperformed decades of hand-engineered pipelines on the ImageNet benchmark in 2012 — the field's public turning point <a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. Speech, translation, and later language followed the same pattern <a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. And because the learned layers <em>replace</em> task-specific feature engineering, the same basic machinery — stacked trainable layers trained end to end — now serves all of those domains; that generality is why one course can teach "deep learning" rather than a zoo of task-specific systems <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. Lesson 09 returns to this: the architectures differ, the learning machinery you will learn in Lessons 02–08 is the same.</p>
+</section>
+<section aria-labelledby="analogy-the-recipe-follower-and-the-tasting-chef"><h2 id="analogy-the-recipe-follower-and-the-tasting-chef">Analogy: the recipe-follower and the tasting chef</h2>
+<p><strong>The analogy.</strong> Traditional ML is a chef who follows your written recipe: you decided what matters (the ingredients and steps), they execute and adjust seasoning. Deep learning is a chef who has tasted ten thousand dishes and infers the principles themselves — you hand them ingredients and a goal, they work out the method.</p>
+<p><strong>Where it breaks.</strong> The tasting chef <em>names</em> their principles ("acid needs balancing") — a network's learned features have no names, only numbers, which is the interpretability loss in §4. And the chef transfers knowledge culturally; a network transfers only through shared parameters and retraining <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>. Use the analogy to feel the difference between <em>executing a design</em> and <em>acquiring one</em> — then drop it.</p>
+</section>
+<section aria-labelledby="the-cliffhanger-what-learning-has-to-mean"><h2 id="the-cliffhanger-what-learning-has-to-mean">The cliffhanger: what "learning" has to mean</h2>
+<p>Here is the promise the rest of the course keeps. In §3 we said the features become parameters and get "learned from data." Fine — but <em>how does a machine learn a number from data?</em> There is really only one mechanism in this whole field, and it is almost embarrassingly simple:</p>
+<blockquote><p>Measure how wrong the model currently is. Nudge every parameter a little in the direction that reduces the wrongness. Repeat, a great many times.</p></blockquote>
+<p>For that to work, the machine needs an answer to one question, about every parameter, at every step: <strong>"if I nudge this number a little, does the wrongness get better or worse — and by exactly how much?"</strong> That quantity has a 350-year-old name: the <strong>derivative</strong>. It is the entire prerequisite mathematics of this course, and it is Lesson 02.</p>
+<p>(You may also know the punchline: the network's raw inputs are millions of pixels, so the wrongness depends on millions of parameters at once — the machinery for asking the question millions of times efficiently is called <em>backpropagation</em>, Lesson 06. But one thing at a time.)</p>
+</section>
+<section aria-labelledby="self-check-questions"><h2 id="self-check-questions">Self-check questions</h2>
+<ol><li><p>In one sentence each: what does the <em>human</em> contribute in traditional ML, and what does the <em>model</em> learn?</p></li><li><p>Why is a photograph a worse fit for hand-designed features than a spreadsheet row? (Say it in terms of <em>pixels</em> and <em>meaning</em>.)</p></li><li><p>Name two domains where deep learning dominates and two where classical methods are usually the better first choice — and the property that separates the two groups.</p></li><li><p>Your teammate proposes a neural network to predict customer churn from a 2,000-row table of twelve billing columns. Using this lesson's rule of thumb, what do you say?</p></li><li><p>What does <strong>learned representation</strong> mean, and what makes the word <em>learned</em> possible at all? (Your answer's last clause should point at Lesson 02.)</p></li></ol>
+<details><summary>Answers</summary>1. The human designs the features (what to measure and how to encode it); the model learns only the weights (how much each feature matters) [1].2. A spreadsheet's columns already *are* features a human chose by looking at them; a photograph's individual pixels carry almost no meaning — the meaning lives in patterns across thousands of pixels, which no human rule can capture [1].3. Dominates: vision, speech/translation. Classical often wins: small tabular datasets, tiny-data problems. The separator: whether the informative features can be hand-designed (tabular) or must be learned from raw high-dimensional input (perceptual) [1][2].4. Push back gently: with 2,000 rows and human-readable columns, gradient-boosted trees or logistic regression are faster, cheaper, more interpretable, and likely at least as accurate; deep learning earns its costs only when features can't be hand-designed or data is abundant [1][2].5. An intermediate description of the data discovered by training rather than designed by a person; "learned" is possible only if there is a mechanical way to improve a number against a measured error — the derivative question of Lesson 02.</details>
+</section>
+<section class="exercise" aria-labelledby="exercise--the-feature-audit-teaching-task-included"><h2 id="exercise--the-feature-audit-teaching-task-included">Exercise — the feature audit (teaching task included)</h2>
+<p>Pick one machine-learning system you actually use daily (spam filter, photo search, autocomplete, recommendations). Write <strong>five sentences</strong> covering:</p>
+<ol><li><p>What raw input it consumes.</p></li><li><p>Two features <em>you</em> would hand-craft for it, and why those (the traditional recipe).</p></li><li><p>What a deep-learning version would learn instead, and from what data.</p></li><li><p>Which recipe you think is actually in production, and one concrete reason (cost, data volume, interpretability, accuracy).</p></li></ol>
+<p><strong>Teaching task:</strong> deliver the five sentences to a colleague (or a recording) <strong>without using the words "neural," "network," "gradient," or "layer."</strong> If they can follow it, you have hit this course's overall goal format on day one.</p>
+<p><strong>Observable success criteria:</strong> the five sentences exist and are specific (a real system, real features, a defensible production guess); the colleague/recording version stays within the word ban; sentence 4's reason is grounded in the §4 ledger (data volume, interpretability, cost, or feature-designability), not vibes. A strong answer for a spam filter, for example: raw input = the message text and headers; hand-crafted features = suspicious-word count, sender-in-contacts; a deep version would learn word-subsequence features from millions of labeled messages; production is likely a hybrid — cheap exact rules for known-bad senders (interpretability, latency), a learned model for the long tail (data volume justifies it).</p>
+</section>
+<section class="callout" aria-labelledby="checkpoint-explain-it-in-your-own-words"><h2 id="checkpoint-explain-it-in-your-own-words">Checkpoint (explain it in your own words)</h2>
+<blockquote><p><strong>"Why did deep learning take over — and when is it the wrong choice?"</strong> (60 seconds, no notes.)</p></blockquote>
+<p>Then the teaching task: say it to a colleague <strong>without using the words "neural," "network," "gradient," or "layer."</strong> If they can retell the why and the when, this lesson did its job.</p>
+<hr>
+</section>
+<section aria-labelledby="summary"><h2 id="summary">Summary</h2>
+<ul><li>Traditional ML: humans design <strong>features</strong>, models learn <strong>weights</strong> <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>. Excellent for small, structured data.</li><li>The recipe breaks on <strong>raw, high-dimensional inputs</strong> (pixels, audio, text) where meaningful features cannot be written by hand <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</li><li>Deep learning's bet: make the features <strong>learned parameters</strong> — a stack of trainable layers tuned end to end; <strong>learned representation</strong> = intermediate structure discovered by training <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</li><li>The bet costs <strong>data, compute, and interpretability</strong>, and is the <em>wrong</em> tool for small tabular problems — where classical methods often still win <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. "Bigger is automatically better" is a misconception, planted here and disproven in Lesson 07.</li><li>Learning features requires a mechanical answer to "which way do I nudge each parameter?" — the <strong>derivative</strong>, which is Lesson 02.</li></ul>
+</section>
+<section aria-labelledby="references"><h2 id="references">References</h2>
+<p>Numbers refer to the <a href="../references/bibliography.html">bibliography</a>.</p>
+<ul><li><a class="cite" href="../references/bibliography.html#ref-1">[1]</a> Goodfellow, Bengio &amp; Courville (2016), <em>Deep Learning</em>, MIT Press — free official HTML; Ch. 1 (the representation-choice problem, representation learning, "many AI tasks can be solved by designing the right set of features"), Ch. 15 (representation learning's rationale and costs).</li><li><a class="cite" href="../references/bibliography.html#ref-2">[2]</a> Zhang, Lipton, Li &amp; Smola, <em>Dive into Deep Learning</em> (interactive edition, 2026) — Ch. 1 "The Road to Deep Learning" and "The Essence of Deep Learning": the 1995–2005 period when neural nets lost out, the data/compute reversal, AlexNet 2012 vs. hand-engineered pipelines, end-to-end representation learning, and the humility notes (long tail, not magic). Cite chapter names with the 2026-12-15 access date.</li></ul>
+<p><strong>Visuals:</strong> both diagrams are self-authored with the diagram-design skill (sources in <code>visuals/</code>, exports in <code>images/</code>). No external images in this lesson.</p>
+</section>
+<nav class="pager" aria-label="Previous and next lesson"><span></span><a href="02-just-enough-calculus.html" rel="next"><span>Next →</span>Lesson 02: Just enough calculus: the derivative and the chain rule</a></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="../index.html">Course contents</a> · <a href="../references/bibliography.html">References</a></p></div></footer>
+
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
+    }));
+  </script>
+</body>
+</html>
