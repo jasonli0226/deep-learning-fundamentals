@@ -198,7 +198,7 @@ Answer aloud, without notes, as if to a colleague:
 
 **Observable success criteria:** the log shows \(L\) decreasing toward 0 for \(\eta = 0.1\) (final \(w\) near 3); for \(\eta = 1.1\) the values of \(w\) oscillate with growing amplitude (diverging); for \(\eta = 0.01\) the values approach 3 but have barely moved after 10 steps. Your sentences state the trade-off: step size controls both speed and stability.
 
-A worked solution and reference numbers are in the [answer key](../exercises/01-answer-key.md). Attempt the exercise before opening it.
+A worked solution and reference numbers are in the [answer key](../exercises/03-answer-key.md) (it is titled "Lesson 02" — the file keeps its original name; Lesson 03's key lives in the same file). Attempt the exercise before opening it.
 
 ## Summary
 

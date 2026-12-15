@@ -32,7 +32,7 @@ But a network with nine parameters that can only ask about them one nudge at a t
 - **Speed.** Nudge-and-measure costs one *forward pass per parameter per step*. Real networks have millions of parameters; "try everything and see" is not a plan.
 - **Direction.** Even knowing each parameter's sensitivity separately doesn't say what to *do* when some nudges would help and others would hurt. We need a rule that turns nine numbers into one coherent move.
 
-The rule is 170+ years old — Cauchy proposed it in 1847 for solving simultaneous equations [15] — and it is the beating heart of the whole field: **gradient descent**. Everything else in this course — backpropagation (Lesson 06), the training loop (Lesson 08) — exists to feed it.
+The rule is almost 180 years old — Cauchy proposed it in 1847 for solving simultaneous equations [15] — and it is the beating heart of the whole field: **gradient descent**. Everything else in this course — backpropagation (Lesson 06), the training loop (Lesson 08) — exists to feed it.
 
 ### Start with one parameter
 
@@ -107,11 +107,11 @@ Lesson 04 measured one row of that vector by nudging the output weight on \(h_1\
 | out-w(h2) | +0.80 | +0.90 | 0.0252 | 0.0425 | **+0.0173** |
 | out-b | +0.10 | +0.20 | 0.0252 | 0.0650 | **+0.0398** |
 
-Read the last column as the lesson's punchline: **at the current parameter values, every one of these nudges hurts.** All nine changes are positive — which means all nine gradients are positive, which means the update rule says: nudge all nine *downward*. The direction is not a guess; it is what the measurements say.
+Read the last column as the lesson's punchline: **at the current parameter values, every one of these nudges hurts.** All nine changes are positive — which means all nine gradients are positive, which means the update rule says: nudge all nine *downward* — that is, subtract \(\eta \times\) slope, so a parameter that is already negative (like w(x2→h1) at −0.40) becomes more negative still. The direction is not a guess; it is what the measurements say.
 
 (Magnitudes matter too: the output bias's +0.0398 is ten times the out-w(h1) change of +0.0031. The gradient doesn't just point, it prioritizes — steeper directions get moved harder, because the update is \(\eta \times\) slope, not a fixed nudge.)
 
-One honesty note before we use these numbers: the table above *measures* each slope with a +0.1 nudge — a finite-difference estimate, exactly like Lesson 02's secant slopes. It works at this scale (9 parameters, tiny network). It does not scale, and Lesson 06's entire purpose is to replace this measuring with the chain rule. What never changes is the *meaning* of the numbers: one sensitivity per parameter.
+One honesty note before we use these numbers: the table above *measures* each slope with a +0.1 nudge — a finite-difference estimate, exactly like Lesson 02's secant slopes. It works at this scale (9 parameters, tiny network). It does not scale, and Lesson 06's entire purpose is to replace this measuring with the chain rule. (The code script's descent uses the same nudge-and-measure idea, but with a two-sided nudge of ±0.000001 — a far more accurate slope estimate; the worked example below reconciles the two.) What never changes is the *meaning* of the numbers: one sensitivity per parameter.
 
 ## 3. The update rule, on all nine at once
 
@@ -155,7 +155,7 @@ And the learning-rate trade-off transfers unchanged from one parameter to nine �
 | **0.1** | 0.025 | 0.009 | 0.005 | 0.003 | 0.001 | 0.001 | 0.000 | 0.000 | 0.000 | 0.000 |
 | **0.7** | 0.025 | 0.875 | 3.958 | 36.169 | 290.098 | 123.263 | 1259.901 | 12899.073 | 132084.192 | diverges |
 
-Notice the η = 0.7 row is *not monotone* (290 → 123 at step 5): the walk is overshooting the minimum, briefly landing closer by luck, then compounding worse. That flicker before the blow-up is what real diverging runs look like — a loss curve that bounces and then takes off is a learning-rate warning sign you will learn to recognize in Lesson 08.
+Notice the η = 0.7 row is *not monotone* (290 → 123 at step 5): the walk is overshooting the minimum, briefly landing closer by luck, then compounding worse. That flicker before the blow-up is what real diverging runs look like — a loss curve that bounces and then takes off is a learning-rate warning sign you will learn to recognize in Lesson 08. (The script prints its huge losses capped at 999,999 with a `+` marker once the true value passes it — the diverging walk never comes back.)
 
 <div class="visual-image" data-src="../images/l05-lr-compare.svg" data-alt="Line chart, loss divided by starting loss on a log scale from 0.01 to 100,000, against training step 0 to 9, for the Lesson 04 network at three learning rates. All three series start at ratio 1. The lr 0.01 line falls gently to about 0.4 by step 9; the lr 0.1 line, highlighted in the accent color, falls steeply to about 0.004; the lr 0.7 line rises past 5,000 with an arrowhead marking that it keeps rising off the top of the chart. A caption strip below reads: one dial, three walks — step size sets speed and stability." data-caption="Figure: the learning rate decides the walk — loss (relative to start) for three learning rates on the real network. Self-authored with diagram-design; source `visuals/build_visuals.py`."></div>
 
@@ -223,7 +223,7 @@ From the nudge table: nudging `out-b` by +0.1 changed the loss by +0.0398, so th
 (y_1 - 1) + (y_2 - 0) = +0.0946 + 0.2035 = +0.2981.
 \]
 
-The +0.1 nudge *over*-estimates it slightly — finite steps on a curved loss always do; the estimate improves as the nudge shrinks, exactly as Lesson 02's secants did.)
+The +0.1 nudge *over*-estimates it slightly — the loss curves upward in this parameter (Lesson 02's convex case), so the secant slope between two points lies above the true tangent; the estimate improves as the nudge shrinks, exactly as Lesson 02's secants did.)
 
 Now the update, with \(\eta = 0.1\):
 
@@ -260,7 +260,7 @@ Answer aloud, without notes, as if to a colleague:
 <summary>Answers</summary>
 <p>1. Every parameter moves *down* (against a positive gradient). It is not suspicious: all nine gradients being positive is just what the measurements say at this particular parameter setting — the loss is currently *below* target on both emails, so every parameter that inflates the predictions is (locally) harmful. After a few steps the signs will differ; the rule handles that automatically.</p>
 <p>2. The dip means the walk is overshooting: it landed closer to the minimum by luck on one step, then took a still-larger step from there. Overshoot + compounding is the divergence mechanism; a monotone *rise* is simply the same thing without the lucky landing. Treat any non-monotone growth as a too-large learning rate.</p>
-<p>3. The exact one — the update rule wants the true instantaneous slope. The +0.1 nudge over-estimates it because the loss is curved (Lesson 02's secant-vs-tangent story). It is usable for now because the direction is right and the error shrinks with smaller nudges; Lesson 06 replaces the measurement with exact computation.</p>
+<p>3. The exact one — the update rule wants the true instantaneous slope. The +0.1 nudge over-estimates it because the loss curves upward here, so the secant slope lies above the tangent (Lesson 02's convex case). It is usable for now because the direction is right and the error shrinks with smaller nudges; Lesson 06 replaces the measurement with exact computation.</p>
 <p>4. First: raise the learning rate or train longer and watch the curve — slow-flat-basin behavior is often patience-fixable. The toy outcome (both slow walks escape by step ~240) suggests caution before diagnosing a hard local minimum: confirm the loss has genuinely plateaued and the gradient is genuinely tiny before blaming the dip.</p>
 <p>5. `optimizer.step()` takes the step — gradient descent, the update rule. `loss.backward()` computes the gradients — the part Lesson 06 teaches.</p>
 </details>
@@ -271,7 +271,7 @@ Answer aloud, without notes, as if to a colleague:
 
 1. Run `python code/l04_gradient_descent.py` from the topic folder. Find the *Descent on the real network* table and confirm the loss trajectory matches §3's table.
 2. **By hand, on paper:** run three steps of gradient descent on \(L(w) = (w-3)^2\) from \(w = 0\) with \(\eta = 0.1\) — exactly the table in §1 — and verify your \(w\) values against it. Then repeat with \(\eta = 1.1\) for three steps and confirm the loss grows (12.96 after step 1).
-3. **Predict, then verify:** before running, predict what each of \(\eta = 0.01,\ 0.1,\ 0.7\) does on the network (one sentence each). Run the script's Table 5 and score your predictions.
+3. **Predict, then verify:** before running, predict what each of \(\eta = 0.01,\ 0.1,\ 0.7\) does on the network (one sentence each). (§3 already showed you these runs; base each prediction on *why* — speed, stability — not on memory of the numbers.) Run the script's Table 5 and score your predictions.
 4. **The knob, quantified:** from Table 5, by what factor is the η = 0.1 run's loss smaller than the η = 0.01 run's after 10 steps? Write one sentence of the form "a 10× learning-rate change bought a ___× improvement in speed here" — and note what price the larger rate paid (check η = 0.7's row for the failure mode).
 
 **Observable success criteria:** your hand-run values match the table to 4 decimal places; three prediction sentences exist *before* you look at Table 5; the factor in part 4 is grounded in the script's printed numbers (≈ 160, from 0.0089 / 0.000055); and each of the three sentences in part 3 names speed, stability, or both.

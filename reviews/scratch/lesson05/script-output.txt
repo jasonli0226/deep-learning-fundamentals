@@ -1,0 +1,70 @@
+Gradient descent on L(w) = (w-3)^2, start w = 0, learning rate 0.1:
+step         w      L(w)     slope
+   0    0.0000    9.0000   -6.0000
+   1    0.6000    5.7600   -4.8000
+   2    1.0800    3.6864   -3.8400
+   3    1.4640    2.3593   -3.0720
+   4    1.7712    1.5099   -2.4576
+   5    2.0170    0.9664   -1.9661
+   6    2.2136    0.6185   -1.5729
+  -> the loss falls every step; the steps shrink as the slope flattens.
+
+The same walk at three learning rates (L after each of 10 steps):
+  lr          0       1       2       3       4       5       6       7       8       9      10
+  0.01   9.000   8.644   8.301   7.973   7.657   7.354   7.062   6.783   6.514   6.256   6.008
+  0.1    9.000   5.760   3.686   2.359   1.510   0.966   0.618   0.396   0.253   0.162   0.104
+  1.1    9.000  12.960  18.662  26.874  38.698  55.726  80.245 115.553 166.396 239.610 345.038
+  -> too small: barely moves; about right: steady fall; too large: grows without bound.
+
+The Lesson 04 network: nudge EVERY parameter by +0.1, re-measure the loss
+  (batch of 2 emails; loss before any nudge: L = 0.0252)
+  w(x1->h1)  +0.60 -> +0.70   L: 0.0252 -> 0.0397  change +0.0145  (rose (hurt))
+  w(x2->h1)  -0.40 -> -0.30   L: 0.0252 -> 0.0566  change +0.0314  (rose (hurt))
+  b(h1)      +0.00 -> +0.10   L: 0.0252 -> 0.0516  change +0.0264  (rose (hurt))
+  w(x1->h2)  -0.30 -> -0.20   L: 0.0252 -> 0.0631  change +0.0379  (rose (hurt))
+  w(x2->h2)  +0.50 -> +0.60   L: 0.0252 -> 0.0583  change +0.0331  (rose (hurt))
+  b(h2)      +0.20 -> +0.30   L: 0.0252 -> 0.0453  change +0.0201  (rose (hurt))
+  out-w(h1)  +1.00 -> +1.10   L: 0.0252 -> 0.0283  change +0.0031  (rose (hurt))
+  out-w(h2)  +0.80 -> +0.90   L: 0.0252 -> 0.0425  change +0.0173  (rose (hurt))
+  out-b      +0.10 -> +0.20   L: 0.0252 -> 0.0650  change +0.0398  (rose (hurt))
+  -> one row per parameter, each row one measured number: the sensitivity
+     of the loss to that parameter. The vector of all nine is the GRADIENT.
+
+Descent on the real network, all 9 parameters, learning rate 0.1:
+  step  0: L = 0.025194
+  step  1: L = 0.008875
+  step  2: L = 0.004568
+  step  3: L = 0.002534
+  step  4: L = 0.001449
+  step  5: L = 0.000836
+  step  6: L = 0.000483
+  step 10: L = 0.000055
+  -> nine nudges per step instead of one, each against its own slope.
+
+Learning-rate comparison on the network (L after each of 10 steps):
+  lr            0        1        2        3        4        5        6        7        8        9
+  0.01     0.025     0.022     0.019     0.017     0.015     0.013     0.012     0.011     0.010     0.010 
+  0.1      0.025     0.009     0.005     0.003     0.001     0.001     0.000     0.000     0.000     0.000 
+  0.7      0.025     0.875     3.958    36.169   290.098   123.263  1259.901  12899.073  132084.192  999999.000+
+  (the + marks a loss past 999,999: the walk is not coming back)
+  -> 0.01: real progress but slow (L still 0.006 after 10 steps);
+     0.1 : smooth fall to ~0.0001; 0.7: DIVERGES (L grows every step).
+
+Twelve random restarts of the same descent (learning rate 0.1, 80 steps):
+  init  1: loss after 80 steps = 0.0000
+  init  2: loss after 80 steps = 0.0000
+  init  3: loss after 80 steps = 0.2395
+  init  4: loss after 80 steps = 0.0000
+  init  5: loss after 80 steps = 0.0000
+  init  6: loss after 80 steps = 0.0000
+  init  7: loss after 80 steps = 0.2335
+  init  8: loss after 80 steps = 0.0000
+  init  9: loss after 80 steps = 0.0000
+  init 10: loss after 80 steps = 0.0000
+  init 11: loss after 80 steps = 0.0000
+  init 12: loss after 80 steps = 0.0000
+  -> 2 of 12 restarts are still far from zero after 80 steps:
+     descent is LOCAL -- each walk fell into its nearest dip, and two
+     dips are slow basins that need many more steps to escape.
+     (On a real network some dips hold permanently: the standard
+     mitigations are random restarts and deliberate initialisation.)
