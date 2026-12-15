@@ -1,7 +1,7 @@
-"""Lesson 01 code: the derivative, numerically and by hand.
+"""Lesson 02 code: the derivative, numerically and by hand.
 
 Runtime: Python 3.10+ (standard library only). No dependencies.
-Usage:   python code/l01_derivative.py          (from the topic folder)
+Usage:   python code/l02_derivative.py          (from the topic folder)
 Input:   none (the script defines its own functions)
 Output:  printed tables:
            - numeric derivative of f(w) = 3w^2 at w = 1.5, as the step h shrinks,
@@ -61,8 +61,8 @@ def main() -> None:
     # d/dw tanh(3w) = (1 - tanh^2(3w)) * 3. At w = 1.5 this is tiny (0.00148):
     # tanh is nearly flat out here, and the chain rule multiplies "the inner
     # step's slope" (3) by "the outer step's slope" (almost 0) -- so a nudge
-    # to w barely moves the output. That flatness is Lesson 02's activation
-    # story and Lesson 05's backprop story, seen here in advance.
+    # to w barely moves the output. That flatness is Lesson 03's activation
+    # story and Lesson 06's backprop story, seen here in advance.
     exact = (1.0 - math.tanh(u) ** 2) * 3.0
     show_convergence("g(w) = tanh(3w) at w = 1.5  (chain rule: sech^2(4.5) * 3)",
                      g, exact, w)

@@ -1,5 +1,17 @@
 # Research log — deep-learning-fundamentals
 
+## 2026-12-15 — Lesson 01 pre-draft research pass
+
+- **[1] Goodfellow Ch. 1 → verified for Lesson 01's claims.** Fetched `contents/intro.html` (official free HTML, 2026-12-15). Confirmed the needed passages: the cesarean/MRI example showing predictions "depend on the representation"; "many artificial intelligence tasks can be solved by designing the right set of features to extract for that task, then providing these features to a simple machine learning algorithm"; "one solution ... is to use machine learning to discover not only the mapping from representation to output but also the representation itself. This approach is known as representation learning"; "learned representations often result in much better performance than can be obtained with hand-designed representations"; "manually designing features for a complex task requires a great deal of human time and effort; it can take decades for an entire community of researchers"; deep learning "enables the computer to build complex concepts out of simpler concepts" (edges → contours → parts → objects in Fig. 1.2's description). Lesson 01 paraphrases these; the "edges → parts → objects" folklore framing is labeled as such in the lesson.
+- **[2] d2l.ai Ch. 1 → verified for Lesson 01's claims.** Fetched `chapter_introduction/index.html` (2026-12-15). Confirmed: the 1995–2005 period when neural networks "largely lost out to kernel methods, decision trees, and graphical models"; the data/compute/GPU reversal; AlexNet 2012 cutting ImageNet top-5 error "from roughly 26% to 15%" with "learned filters trained directly on pixels outperform[ing] decades of hand-engineered vision pipelines"; end-to-end representation learning as the essence ("spending years hand-crafting domain-specific feature extractors, such as Canny edge detectors or SIFT descriptors ... Deep learning replaces the entire pipeline"); the humility passages (long tail, "neither magic nor incipiently sentient"). The scaling-laws material in Ch. 1 is **not** used in Lesson 01 (deferred; Lesson 09 may reference it).
+- Note: the trees-vs-neural-nets claim in Lesson 01 §4 is sourced to [2] Ch. 1's "lost out to ... decision trees" historical statement plus the general when-to-use framing; a stronger tabular-specific citation (e.g., Grinsztajn et al. 2022, "Why do tree-based models still outperform deep learning on tabular data?") exists but was **not** added this session — flagged as an optional strengthening for the Lesson 01 review rather than silently cited.
+
+## 2026-12-15 — Lesson 02 pre-draft research pass
+
+- **[4] Rosenblatt 1958 → verified (V).** Primary PDF (23 pp.) fetched from the Internet Archive snapshot (2026-03-07) of the UPenn copy after the live host returned 403 and common mirrors 404'd. Title page, author (Cornell Aeronautical Laboratory), and the probabilistic-model / weight-adjustment content confirmed. Note for future fetches: archive.org rate-limits aggressively (429); long backoff (5+ min) between attempts is needed.
+- **[5] McCulloch & Pitts 1943 → verified (V).** CMU mirror PDF text-extracted; confirmed the all-or-none law and neuron thresholds ("At any instant a neuron has some threshold").
+- Lesson 02 drafted against these plus [1][2]. No other P-items block Lesson 02; [12] (Hornik) is next, needed before Lesson 03.
+
 ## 2026-12-15 — Outline-gate research pass
 
 **Scope:** verify the primary sources needed to justify the lesson sequence and planned claims in `outline.md`. Lesson-level research continues before each lesson is drafted (as in the llm-foundations topic).
@@ -39,7 +51,7 @@ Python 3.12.13; NumPy 2.5.4; PyTorch 2.15.0+cu132 (CPU used); matplotlib 3.11.2.
 `visuals/build_visuals.py` pattern (Python, project skin tokens, accessible SVG, orthogonal connectors, masked labels, 480-wide viewBox, phone-readable font ramp) → run the skill's `scripts/self_check.py` and `scripts/verify_geometry.py` from the skill directory → export SVG into `images/` → embed via `visual-image` div in lessons. The same builder approach is reused for this topic; visuals are written per lesson before that lesson's HTML review.
 
 ### Open research tasks (before drafting the affected lesson)
-- L02: locate and verify Rosenblatt 1958 [4]; text-confirm McCulloch & Pitts 1943 [5] (or drop the historical anchor).
+- L02: ~~locate and verify Rosenblatt 1958 [4]; text-confirm McCulloch & Pitts 1943 [5]~~ — both verified 2026-12-15 (see entry above); done.
 - L03: fetch Hornik et al. 1989 [12] for the universal-approximation sentence (or teach it as unproven intuition and cite [1] only).
 - L05: no open items — [3] confirmed; PyTorch autograd verified locally when the script is written.
 - L06: none open; overfitting/regularisation claims carried by [1][2][8].

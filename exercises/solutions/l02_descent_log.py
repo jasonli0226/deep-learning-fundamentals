@@ -1,7 +1,7 @@
 """Lesson 01 exercise solution: log every step of gradient descent.
 
 Runtime: Python 3.10+ (standard library only). No dependencies.
-Usage:   python exercises/solutions/l01_descent_log.py   (from the topic folder)
+Usage:   python exercises/solutions/l02_descent_log.py   (from the topic folder)
 Input:   none
 Output:  three logged walks on the loss L(w) = (w - 3)^2 with step sizes
          eta = 0.1, 1.1, 0.01; each row shows step, w, L(w), L'(w).
