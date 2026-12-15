@@ -405,6 +405,76 @@ def hard_vs_smooth() -> Diagram:
     return d
 
 
+def network_forward() -> Diagram:
+    """Lesson 04, diagram (a): the 2-hidden-neuron network with the worked
+    example's numbers flowing through it. Inputs on the left feed two hidden
+    neurons; the hidden outputs feed the output neuron. Every arrow carries
+    the value flowing along it, so the hand computation in the lesson can be
+    checked against the picture."""
+    d = Diagram("l04-network-forward",
+                "A 2-hidden-neuron network, forward pass",
+                "The two inputs feed hidden neurons h1 and h2, each a weighted sum plus bias passed through tanh; their outputs are combined by the output neuron into the prediction y = 1.09. Values shown are the lesson's worked example.",
+                480, 664, "Data flow")
+    ix, iw, ih = 24, 150, 60
+    hx, hw, hh = 270, 186, 60
+    y1, y2 = 32, 168
+    # input nodes
+    d.node(ix, y1, iw, ih, "x1 = 3.0", "suspicious words")
+    d.node(ix, y2, iw, ih, "x2 = 2.0", "length / 100")
+    # hidden neurons; input->hidden arrows drawn first
+    p1, p2 = 258, 402   # fan ports on hidden left edge
+    d.path(f"M{ix + iw},{y1 + ih // 2} L{p1},{y1 + ih // 2} L{p1},{y1 + ih // 2}")
+    d.path(f"M{ix + iw},{y1 + ih // 2} L{p2},{y1 + ih // 2}")
+    d.path(f"M{ix + iw},{y2 + ih // 2} L{p1},{y2 + ih // 2}")
+    d.path(f"M{ix + iw},{y2 + ih // 2} L{p2},{y2 + ih // 2}")
+    d.node(hx, y1, hw, ih, "h1 = tanh(1.00)", "z1 = 0.6x1 - 0.4x2", focal=True)
+    d.node(hx, y2, hw, ih, "h2 = tanh(0.30)", "z2 = -0.3x1 + 0.5x2", focal=True)
+    # weight tokens sit ON the arrows between the columns, not on the nodes
+    d.label(ix + iw + 14, y1 + ih // 2 - 16, "x0.6")
+    d.label(ix + iw + 14, y1 + ih // 2 + 2, "x-0.3")
+    d.label(ix + iw + 14, y2 + ih // 2 - 16, "x-0.4")
+    d.label(ix + iw + 14, y2 + ih // 2 + 2, "x0.5")
+    # hidden -> output
+    ox, ow, oh = hx, hw, ih
+    oy = y2 + ih + 72
+    oh1 = hx + hw - 56
+    oh2 = hx + hw - 136
+    d.path(f"M{oh1},{y1 + ih} L{oh1},{oy - 2}")
+    d.path(f"M{oh2},{y2 + ih} L{oh2},{oy - 2}")
+    d.label(oh1 - 60, (y1 + ih + oy) // 2 - 8, "x1.0")
+    d.label(oh2 - 60, (y2 + ih + oy) // 2 - 8, "x0.8")
+    d.node(ox, oy, ow, oh, "y = +1.09", "1.0*h1 + 0.8*h2 + 0.1", focal=True)
+    return d
+
+
+def loss_compare() -> Diagram:
+    """Lesson 04, diagram (b): the loss as one measuring number. Two models'
+    predictions on the same two-email batch, side by side, with their MSE."""
+    d = Diagram("l04-loss-compare",
+                "The loss: one number for how wrong",
+                "Two models predict spam confidence for two emails; model A's errors are small, model B's are large. The mean squared error turns each model's errors into one comparable number: 0.025 for A, 0.403 for B.",
+                480, 556, "Comparison")
+    # two columns of prediction rows: model A (focal, good) and model B (bad)
+    colw, rowh, rowgap = 200, 64, 24
+    ax, bx = 24, 256
+    top = 56
+    d.raw(f'<text x="{ax + colw // 2}" y="40" fill="{INK}" font-size="{NAME}" font-weight="600" font-family="{SANS}" text-anchor="middle">model A</text>')
+    d.raw(f'<text x="{bx + colw // 2}" y="40" fill="{INK}" font-size="{NAME}" font-weight="600" font-family="{SANS}" text-anchor="middle">model B</text>')
+    rows = [("email 1: said 1.09", "answer was 1.0", "error^2 = 0.0090"),
+            ("email 2: said 0.20", "answer was 0.0", "error^2 = 0.0414")]
+    for k, (title, sub1, sub2) in enumerate(rows):
+        y = top + k * (rowh + rowgap)
+        d.node(ax, y, colw, rowh, title, sub2)
+        d.node(bx, y, colw, rowh, "said 3.10" if k == 0 else "said 0.90", sub2.replace("0.0090", "0.4421").replace("0.0414", "0.8100"))
+    # totals
+    ty = top + 2 * (rowh + rowgap) + 8
+    d.node(ax, ty, colw, 72, "L = 0.025", "mean of 0.0090, 0.0414", focal=True)
+    d.node(bx, ty, colw, 72, "L = 0.626", "mean of 0.4421, 0.8100")
+    d.raw(f'<text x="240" y="{ty + 104}" fill="{MUTED}" font-size="{SUB}" font-family="{SANS}" text-anchor="middle">one number per model: lower means less wrong</text>')
+    return d
+
+
+
 # Slug registry — single source of truth; check_export reads this.
 BUILDERS = [
     "l01-features-shift",
@@ -414,12 +484,15 @@ BUILDERS = [
     "l03-neuron-anatomy",
     "l03-perceptron-anatomy",
     "l03-hard-vs-smooth",
+    "l04-network-forward",
+    "l04-loss-compare",
 ]
 
 
 def main() -> None:
     for build in (features_shift, when_dl, derivative_slope, chain_rule_steps,
-                  neuron_anatomy, perceptron_anatomy, hard_vs_smooth):
+                  neuron_anatomy, perceptron_anatomy, hard_vs_smooth,
+                  network_forward, loss_compare):
         print("wrote", build().write().name)
 
 

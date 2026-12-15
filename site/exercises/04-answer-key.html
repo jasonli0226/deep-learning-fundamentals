@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Answer Key · Fundamental Deep Learning: How Neural Networks Actually Learn</title>
+  <meta name="description" content="Fundamental Deep Learning: How Neural Networks Actually Learn">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell">
+      <p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p>
+      <nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <article class="lesson">
+<header class="lesson-header"><p class="lesson-number">Lesson 04</p><h1 id="lesson-04--answer-key">Answer Key</h1></header>
+<p><strong>Exercise:</strong> "Read the loss like a trainer" (<code>lessons/04-layers-and-loss.md</code>). Reference script: <code>code/l03_network_forward.py</code> (standard library only; run from the topic folder).</p>
+<section aria-labelledby="reference-values-from-the-script"><h2 id="reference-values-from-the-script">Reference values from the script</h2>
+<p>Batch already in the script: Email 1 \((x_1, x_2) = (3.0, 2.0)\), target 1.0; Email 2 \((0.0, 1.0)\), target 0.0. The script's own output is the source of truth for these:</p>
+<ul><li>Email 1: \(y = +1.0946\), squared error 0.0089</li><li>Email 2: \(y = +0.2035\), squared error 0.0414</li><li>Two-example batch loss: \(L = 0.0252\)</li><li>Nudge (output weight on \(h_1\), \(1.0 \to 1.1\)): \(L\) rises to 0.0283, a change of +0.0031 (the nudge hurts on this batch).</li></ul>
+</section>
+<section aria-labelledby="task-1--forward-pass-for-email-3-x1-x2--10-30"><h2 id="task-1--forward-pass-for-email-3-x1-x2--10-30">Task 1 — forward pass for Email 3, \((x_1, x_2) = (1.0, 3.0)\)</h2>
+<p>Guess first: the email is <em>long and clean</em> — low on suspicious words, high on length. \(h_1\)'s reading (words up, length down) should be pushed <em>down</em> by the length term; \(h_2\)'s reading (length up) should be pushed <em>up</em>. Since the output weighs \(h_1\) more heavily (1.0 vs 0.8), expect a <strong>negative</strong> prediction.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>step</th><th>computation</th><th>value</th></tr></thead><tbody>
+<tr><td>\(z_1\)</td><td>\(0.6 \times 1.0 - 0.4 \times 3.0\)</td><td>\(-0.60\)</td></tr>
+<tr><td>\(h_1\)</td><td>\(\tanh(-0.60)\)</td><td>\(-0.5370\)</td></tr>
+<tr><td>\(z_2\)</td><td>\(-0.3 \times 1.0 + 0.5 \times 3.0 + 0.2\)</td><td>\(+1.40\)</td></tr>
+<tr><td>\(h_2\)</td><td>\(\tanh(1.40)\)</td><td>\(+0.8854\)</td></tr>
+<tr><td>\(y\)</td><td>\(1.0 \times (-0.5370) + 0.8 \times 0.8854 + 0.1\)</td><td><strong>\(+0.2713\)</strong></td></tr>
+</tbody></table></div>
+<p>The guess was wrong in sign: \(y = +0.2713\) is <em>positive</em>. \(h_1\)'s negative opinion lost to \(h_2\)'s positive one plus the output bias. A good student guess can be either sign — the point of task 1 is that the guess must be <em>argued from the weights</em>, not felt.</p>
+</section>
+<section aria-labelledby="task-2--squared-error-and-the-three-example-batch-loss"><h2 id="task-2--squared-error-and-the-three-example-batch-loss">Task 2 — squared error and the three-example batch loss</h2>
+<p>Target 0.0, prediction \(+0.2713\): error \(= +0.2713\), squared error \(= 0.2713^2 = \mathbf{0.0736}\) (4 d.p.).</p>
+<p>Three-example batch:</p>
+<p>$$L_3 = \frac{0.0090 + 0.0414 + 0.0736}{3} = \frac{0.1240}{3} = \mathbf{0.0413}$$</p>
+<p>Check with the script: temporarily add <code>((1.0, 3.0, 0.0))</code> to the <code>batch</code> list and confirm \(L \approx 0.0413\). Note the loss got <em>better</em> when the third email was added (Email 3 is well predicted) — the batch loss is a property of the batch, not a score that should improve with batch size.</p>
+</section>
+<section aria-labelledby="task-3--local-effect-of-the-nudge-on-email-3"><h2 id="task-3--local-effect-of-the-nudge-on-email-3">Task 3 — local effect of the nudge on Email 3</h2>
+<p>At weight 1.0: \(y = 0.2713\), target 0.0, squared error <strong>0.0736</strong>. At weight 1.1: \(y = 1.1 \times (-0.5370) + 0.8 \times 0.8854 + 0.1 = -0.5907 + 0.7083 + 0.1 = +0.2176\); squared error \(= 0.2176^2 = \mathbf{0.0473}\).</p>
+<p><strong>Locally the nudge helps</strong> — squared error drops from 0.0736 to 0.0473. Email 2 and Email 3 both want \(h_1\)'s opinion weighted <em>lower</em>; only Email 1 (the actual spam, which \(h_1\) reads correctly) wants it higher, and its vote wins the batch total.</p>
+</section>
+<section aria-labelledby="task-4--the-tension"><h2 id="task-4--the-tension">Task 4 — the tension</h2>
+<p>The batch loss <em>rises</em> under the nudge (+0.0031) even though two of the three individual examples <em>locally improve</em> under the same nudge (Email 2: 0.0414 to 0.0274; Email 3: 0.0736 to 0.0473): Email 1's worsening dominates the average. Training on a batch optimizes the <em>average</em>, not each example, so a step that helps most examples can still be the wrong step overall — and vice versa. (Foreshadowing: this is why training runs many passes over the data, and why batch composition — Lesson 05's stochasticity — matters rather than being an implementation detail.)</p>
+</section>
+<section aria-labelledby="grading-notes"><h2 id="grading-notes">Grading notes</h2>
+<ul><li>Task 1: full credit requires the argued sign guess <em>before</em> the computation and an explicit reconciliation if the guess was wrong. A bare correct number without the guess is half credit — the guessing step is the "read the loss like a trainer" skill.</li><li>Task 2: accept 0.0619 with 4 d.p. of intermediate values (0.1858/3); a student who carries 2 d.p. throughout gets 0.062 — fine, flag nothing.</li><li>Task 3: the expected wrong answer is "hurts, because the batch loss fell." That answer is <em>inconsistent with the computed numbers</em> and earns little credit; the right move is to compute locally and notice the disagreement.</li><li>Task 4: any sentence to the effect of "the average can move against an individual example / batches decide, not examples" earns full credit. This question is deliberately forward-looking; precision is not expected.</li></ul>
+</section>
+
+    </article>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="../index.html">Course contents</a> · <a href="../references/bibliography.html">References</a></p></div></footer>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
+    }));
+  </script>
+</body>
+</html>
