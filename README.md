@@ -2,7 +2,7 @@
 
 A research-backed learning path for technical professionals: understand deep learning from first principles — derivative, neuron, loss, gradient descent, backpropagation, overfitting — and be able to explain it to a colleague with a worked numeric example.
 
-**Status:** Outline v3 (motivation-first). Lesson 01 "Why deep learning?" planned; Lessons 02–04 drafted and independently reviewed (**PASS** each; Lessons 03–04 after one revision round each); Lessons 05–09 not yet drafted.
+**Status:** Outline v3 (motivation-first). Lessons 02–05 drafted and independently reviewed (**PASS** each; 03–04 after one revision round each; 05 passed first review, backlog applied); Lessons 06–09 not yet drafted.
 
 **License:** MIT (see [LICENSE](LICENSE)). All lesson text, diagrams, and code are original; cited sources are listed in `references/bibliography.md`.
 
@@ -20,7 +20,7 @@ The goal is **understanding and explanation**, not leaderboard results: every le
 | 02 | [Just enough calculus: the derivative and the chain rule](lessons/02-just-enough-calculus.md) | 1.5 h | Drafted; review PASS; backlog applied |
 | 03 | [One neuron, one decision](lessons/03-one-neuron.md) | 1 h | Drafted; review PASS; fixes applied |
 | 04 | [Layers, activations, and the loss](lessons/04-layers-and-loss.md) | 1.5 h | Drafted; review PASS (after 1 revision) |
-| 05 | Gradient descent: learning by walking downhill | 1.5 h | Planned |
+| 05 | [Gradient descent: learning by walking downhill](lessons/05-gradient-descent.md) | 1.5 h | Drafted; review PASS; backlog applied |
 | 06 | Backpropagation: the chain rule doing the work | 2 h | Planned |
 | 07 | Training, generalisation, and overfitting | 1.5 h | Planned |
 | 08 | The full training loop, end to end | 2 h | Planned |
