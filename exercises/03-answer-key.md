@@ -62,6 +62,8 @@ step           w        L(w)       L'(w)
 - **η = 1.1:** each step overshoots the minimum and lands *farther out* on the other side; \(w\) oscillates with growing amplitude (\(0 \to 6.6 \to -1.32 \to 8.18 \dots\)) and \(L\) *increases* (9 → 345). The step size is larger than the curvature can absorb, so descent becomes divergence.
 - **η = 0.01:** same direction, no overshoot, but after 10 steps \(w\) has only reached 0.55 and \(L\) is still 6.01 — a third of the way from 9 to 0 after 10 steps. Stable but slow: the step size controls both speed and stability, and the exercise makes the trade-off visible in numbers.
 
+> **A warning about the script's verdict for Email B:** after the nudge, the script prints \(z = +0.00\) but `step = 0.0`. The exact value of \(z\) is \(-0.1 + 0.5\times0.1\) in floating point, which lands a hair below zero and only *prints* as +0.00 — and at this knife edge the strict \(z > 0\) test makes the verdict hypersensitive: a different summation order can land a hair above zero and print `step = 1.0` at the same displayed \(z\). Don't chase that digit — the meaningful comparison at the cliff is \(\tanh\), which moves smoothly through \(-0.1974 \to +0.0000\)-ish. This hypersensitivity *is* the point: at the cliff, tiny causes flip the verdict, and nothing in between exists.
+
 ## Grading notes
 
 | Criterion | Meets it when |

@@ -80,6 +80,8 @@ Training means nudging a weight and asking Lesson 02's question: *did the output
 | hard step | 1.0 | 1.0 | 0 — **nothing** |
 | \(\tanh\) | 0.8854 | 0.9354 | +0.0501 — **a little** |
 
+That last row is Lesson 02's derivative, *measured* instead of computed: +0.0501 per +0.1 of weight is the slope of the output with respect to \(w_1\) — "which way, and how urgently." The hard switch's row has no such number to report.
+
 ```text
 One email through the same weights, two activations:
   z = 0.5*3.0 + 0.3*2.0 + 0.8*1.0 + (-1.5) = +1.40
@@ -91,17 +93,17 @@ Nudge w1 by +0.1:
   hard step:   1.0 -> 1.0   (+0.0: all-or-nothing, or nothing at all)
   smooth tanh: +0.8854 -> +0.9354   (change: +0.0501: a little, every time)
 
-Sweep w1 from -0.1 to +1.5 (output shown for both activations):
+Sweep w1 from -0.6 to +1.0 (output shown for both activations):
     w1        z   step(z)   tanh(z)
- -0.10    -0.40       0.0   -0.3799
-  0.10    +0.20       1.0   +0.1974
-  0.30    +0.80       1.0   +0.6640
-  0.50    +1.40       1.0   +0.8854
-  0.70    +2.00       1.0   +0.9640
-  0.90    +2.60       1.0   +0.9890
-  1.10    +3.20       1.0   +0.9967
-  1.30    +3.80       1.0   +0.9990
-  1.50    +4.40       1.0   +0.9997
+ -0.60    -1.90       0.0   -0.9562
+ -0.40    -1.30       0.0   -0.8617
+ -0.20    -0.70       0.0   -0.6044
+  0.00    -0.10       0.0   -0.0997
+  0.20    +0.50       1.0   +0.4621
+  0.40    +1.10       1.0   +0.8005
+  0.60    +1.70       1.0   +0.9354
+  0.80    +2.30       1.0   +0.9801
+  1.00    +2.90       1.0   +0.9940
   -> step: flat 0 for z < 0, a cliff at z = 0, flat 1 for z > 0.
      tanh: a smooth rise through the same range.
   -> Only the smooth curve gives a usable derivative almost everywhere.
@@ -136,7 +138,7 @@ State it precisely: the activation turns an unbounded score into a **useful outp
 
 ## Trade-off: you give up the verdict
 
-The step function gave crisp certainty: *spam, or not.* The smooth neuron speaks in confidences: +0.885. To make training possible, the network's output is now a continuous quantity that a downstream step (Lesson 04's loss, Lesson 05's threshold or comparison) must interpret. This is the first of several trades where learning machinery buys capability at the cost of direct interpretability.
+The step function gave crisp certainty: *spam, or not.* The smooth neuron speaks in confidences: +0.885. To make training possible, the network's output is now a continuous quantity — and something downstream must interpret it. Lesson 04 supplies the interpreter: the loss, the number that turns "wrong" into a quantity training can measure. This is the first of several trades where learning machinery buys capability at the cost of direct interpretability.
 
 ## Checkpoint — explain it in your own words
 
@@ -154,7 +156,7 @@ Answer aloud, without notes, as if to a colleague:
 ## Self-check questions
 
 1. Recompute \(z\) for the worked example if the bias were \(-0.5\) instead of \(-1.5\). Does the hard-step verdict change?
-2. In the sweep table, the step function's output is 1.0 for every \(w_1\) from \(+0.10\) onward (after the cliff at \(z = 0\)) — what does \(\tanh\)'s continued rise tell you that the step's flat line cannot?
+2. In the sweep table, the step function's output is 1.0 for every \(w_1\) from \(+0.20\) onward (after the cliff at \(z = 0\)) — what does \(\tanh\)'s continued rise tell you that the step's flat line cannot?
 3. What, precisely, does "the derivative is 0 almost everywhere" imply about the hard switch as a *learner*?
 4. What are the neuron's **parameters**, and which numbers in the worked example are *not* parameters?
 5. Why does the smooth activation's bounded output (\(-1, 1\)) matter, given the trade-off section?
@@ -162,7 +164,7 @@ Answer aloud, without notes, as if to a colleague:
 <details>
 <summary>Answers</summary>
 <p>1. \(z = 1.50 + 0.60 + 0.80 - 0.50 = +2.40\); still \(> 0\), so the verdict is unchanged — but the margin and the smooth output (\(\tanh(2.40) = 0.9837\)) change, which is what training works on.</p>
-<p>2. From \(w_1 = +0.10\) on, \(z\) is already positive, so the step stays "on"; \(\tanh\) keeps responding to every increase in \(z\).</p>
+<p>2. From \(w_1 = +0.20\) on, \(z\) is already positive, so the step stays "on"; \(\tanh\) keeps responding to every increase in \(z\).</p>
 <p>3. Almost every weight nudge produces no change in the output at all — no signal about which way or how urgently to move (the derivative is 0) — except at the single flip point, where the change is not gradual. Lesson 02's learning-by-nudging cannot get a grip.</p>
 <p>4. The parameters are the three weights and the bias — \(w_1, w_2, w_3, b\). The inputs \(x_1, x_2, x_3\) come from the data, not from the model.</p>
 <p>5. The bound keeps outputs comparable across scores (no output of "a million") and makes the response saturate smoothly instead of exploding — while the slope near \(z = 0\) stays large enough to learn from.</p>
@@ -183,6 +185,8 @@ Answer aloud, without notes, as if to a colleague:
 <summary><strong>Hand check first</strong> — click only after you have computed z by hand (spoilers)</summary>
 
 For Email A, \(z = 0.3 \times 1.0 - 1.5 = -1.2\). Predict \(\tanh(-1.2)\) roughly: \(\tanh(-1) \approx -0.76\), so expect something near \(-0.83\). For Email B, \(z = 0.5 \times 2.0 + 0.3 \times 1.0 - 1.5 = -0.20\) — very close to the cliff. Full reference numbers are in the [answer key](../exercises/03-answer-key.md).
+
+> **A warning about the script's verdict for Email B:** after the nudge, the script prints \(z = +0.00\) but `step = 0.0`. The exact value of \(z\) is \(-0.1 + 0.5\times0.1\) in floating point, which lands a hair below zero and only *prints* as +0.00 — and at this knife edge the strict \(z > 0\) test makes the verdict hypersensitive: a different summation order can land a hair above zero and print `step = 1.0` at the same displayed \(z\). Don't chase that digit — the meaningful comparison at the cliff is \(\tanh\), which prints \(-0.0000 \to +0.0000\)-ish either way and moves smoothly. This hypersensitivity *is* the lesson's point: at the cliff, tiny causes flip the verdict, and nothing in between exists.
 
 </details>
 

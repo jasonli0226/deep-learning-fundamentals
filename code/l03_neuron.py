@@ -9,9 +9,9 @@ Output:  printed tables:
            - what a small nudge (+0.1) to one weight does to the output under
              each activation: the step function can flip 0 -> 1 with no
              in-between, tanh moves continuously;
-           - a sweep of the weight across a range, showing the step function's
-             output is flat almost everywhere (derivative 0) while tanh has a
-             usable slope except far from its bend.
+           - a sweep of the weight across a range that crosses the cliff,
+             showing the step function's output is flat 0, then jumps to 1,
+             while tanh has a usable slope through the same range.
 Time:    well under one second.
 
 Lesson:  lessons/02-one-neuron.md
@@ -76,13 +76,13 @@ def main() -> None:
     # where it changes everything (derivative is unbounded). No "a little".
     # tanh has a moderate, finite slope everywhere near the bend -- exactly
     # the "which way and how urgently" number Lesson 02 called the derivative.
-    # The sweep straddles the cliff at z = 0: w1 from -0.1 to +1.5 keeps z
+    # The sweep straddles the cliff at z = 0: w1 from -0.6 to +1.0 keeps z
     # negative until the sign flips, so the table itself shows the flat-0 side,
     # the cliff, and the flat-1 side.
-    print("Sweep w1 from -0.1 to +1.5 (output shown for both activations):")
+    print("Sweep w1 from -0.6 to +1.0 (output shown for both activations):")
     print(f"{'w1':>6}  {'z':>7}  {'step(z)':>8}  {'tanh(z)':>8}")
     for i in range(9):
-        wi = -0.1 + 0.2 * i
+        wi = -0.6 + 0.2 * i
         zi = score(FEATURES, (wi, w2, w3), b)
         print(f"{wi:>6.2f}  {zi:>+7.2f}  {step(zi):>8.1f}  {smooth(zi):>+8.4f}")
     print("  -> step: flat 0 for z < 0, a cliff at z = 0, flat 1 for z > 0.")
