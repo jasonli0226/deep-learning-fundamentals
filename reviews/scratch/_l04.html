@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layers, activations, and the loss · Fundamental Deep Learning: How Neural Networks Actually Learn</title>
+  <meta name="description" content="Fundamental Deep Learning: How Neural Networks Actually Learn">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell">
+      <p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p>
+      <nav aria-label="Course navigation"><a href="03-one-neuron.html" rel="prev">← Previous</a><a href="../index.html">Course contents</a><span></span></nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <article class="lesson">
+<header class="lesson-header"><p class="lesson-number">Lesson 04</p><h1 id="lesson-04--layers-activations-and-the-loss">Layers, activations, and the loss</h1></header>
+<p><strong>Course:</strong> Deep Learning Fundamentals <strong>Prerequisites:</strong> <a href="02-just-enough-calculus.html">Lesson 02 — Just Enough Calculus to Train</a> and <a href="03-one-neuron.html">Lesson 03 — One Neuron</a>. You should be comfortable with a neuron as weighted sum → activation, and with "the derivative tells you which way and how urgently."</p>
+<p><strong>Learning objectives.</strong> By the end of this lesson you can:</p>
+<ol><li><p>Explain what a <em>layer</em> of neurons adds that a single neuron cannot do, and compute a forward pass through a two-hidden-neuron network by hand.</p></li><li><p>Define <em>loss</em> and compute mean squared error for a batch of two examples.</p></li><li><p>State the goal of training in loss terms: adjust parameters to make the loss smaller — and identify what measurement (Lesson 05's gradient) makes that possible.</p></li></ol>
+<p><strong>New vocabulary:</strong> layer, hidden layer, forward pass, target, loss, mean squared error (MSE).</p>
+<hr>
+<section aria-labelledby="1-one-neuron-one-line-where-the-single-neuron-model-stops"><h2 id="1-one-neuron-one-line-where-the-single-neuron-model-stops">1. One neuron, one line: where the single-neuron model stops</h2>
+<p>Lesson 03 ended on a promise: the smooth neuron's confidence could be <em>measured</em> against the data, and Lesson 04 would supply the interpreter. Two gaps stand in the way, and this lesson closes them in order.</p>
+<p>The first gap is representational. One neuron computes one weighted sum of its inputs and squashes it:</p>
+<p>$$y = \tanh(w_1 x_1 + w_2 x_2 + b)$$</p>
+<p>Geometrically, the neuron can only respond <em>monotonically</em> to each input — turning one weight up moves the output the same way, no matter what the other inputs are: turn \(w_1\) up and, no matter what else happens, larger \(x_1\) always pushes \(y\) in the same direction along the \(\tanh\) curve. But real patterns are not like that. "Suspicious words" might push the score up for short emails but down for long newsletters (long newsletters legitimately name pharmaceuticals). A single weighted sum cannot express "this feature matters in <em>combination</em> with that one, and differently at different magnitudes." The neuron has one bend to spend, and it spends it at \(z = 0\).</p>
+<p>This is not a small engineering inconvenience. It is a mathematical wall, proven in the primary source of this course's history section: Minsky &amp; Papert's <em>Perceptrons</em> proved that functions like parity — XOR is the 2-bit case — <strong>cannot be represented by a perceptron with restricted order</strong> (their Theorem 3.1.1, Chapter 3 <a class="cite" href="../references/bibliography.html#ref-6">[6]</a>). XOR is the smallest possible version of the pattern problem above: two inputs where the answer depends on the <em>combination</em>, not on either input alone. No choice of weights and bias fixes that; the architecture itself is too shallow.</p>
+<p>The textbook treatment of this wall, with worked examples, is d2l.ai Chapter 4 <a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</p>
+<p><strong>Checkpoint:</strong> what makes XOR unrepresentable by one weighted sum? <em>(Answer at end of lesson.)</em></p>
+</section>
+<section aria-labelledby="2-layers-neurons-whose-inputs-are-other-neurons-outputs"><h2 id="2-layers-neurons-whose-inputs-are-other-neurons-outputs">2. Layers: neurons whose inputs are other neurons' outputs</h2>
+<p>The fix is to let neurons feed each other. A <strong>layer</strong> is a set of neurons that all read the same inputs; a <strong>hidden layer</strong> is one whose outputs are not the answer but the <em>ingredients</em> of the answer. A <strong>forward pass</strong> is the act of pushing an input through the layers in order, each layer's outputs becoming the next layer's inputs.</p>
+<p>Why this breaks the wall: each hidden neuron learns its own bend. Hidden neuron \(h_1\) can respond to "suspicious words" one way, \(h_2\) another way — including the <em>opposite</em> way — and the output neuron can then combine their verdicts. The combination is no longer one weighted sum of raw inputs; it is a weighted sum of <em>learned features</em>, each of which was itself a squashed weighted sum. Minsky &amp; Papert's wall applies to one layer of local units; stack two and the composed function is no longer the function their theorem constrains <a class="cite" href="../references/bibliography.html#ref-6">[6]</a>. (The precise statement of what depth <em>can</em> represent — the universal approximation results — is deferred to Lesson 05; for now the claim is only "strictly more than one layer," which is all XOR needs <a class="cite" href="../references/bibliography.html#ref-12">[12]</a>.)</p>
+<figure class="embedded-visual static-visual"><img src="../images/l04-network-forward.svg" alt="Data-flow diagram: two input boxes on the left, x1 = 3.0 suspicious words and x2 = 2.0 length over 100. Arrows labelled with each neuron&#x27;s weights (x0.6 and x-0.3 into h1; x-0.4 and x0.5 into h2) lead to two focal boxes, h1 = tanh(1.00) with subtitle z1 = 0.6x1 - 0.4x2, and h2 = tanh(0.30) with subtitle z2 = -0.3x1 + 0.5x2. Two more arrows, labelled x1.0 and x0.8, lead from the hidden boxes down to the output box y = +1.09 with subtitle 1.0*h1 + 0.8*h2 + 0.1." loading="lazy"><figcaption>Figure: forward pass of the worked example, with every intermediate value shown. Self-authored with diagram-design; source <code>visuals/build_visuals.py</code>.</figcaption></figure>
+<p><em>Figure 1 — Forward pass of the worked example: two inputs, two hidden neurons, one output. Every arrow carries the value flowing along it, so the hand computation below can be checked against the picture. Diagram: self-authored (see <code>visuals/build_visuals.py</code>).</em></p>
+<h3 id="21-the-worked-example-by-hand">2.1 The worked example, by hand</h3>
+<p>Keep the spam-detector framing. Inputs as in Lesson 03: \(x_1\) = suspicious-word score, \(x_2\) = length ÷ 100. The network (illustrative weights, chosen for clean arithmetic):</p>
+<p>$$z_1 = 0.6\,x_1 - 0.4\,x_2 \qquad z_2 = -0.3\,x_1 + 0.5\,x_2 + 0.2 \qquad y = 1.0\,h_1 + 0.8\,h_2 + 0.1$$</p>
+<p>where \(h_1 = \tanh(z_1)\) and \(h_2 = \tanh(z_2)\). (The output neuron stays linear here — a deliberate choice for this lesson; Lesson 06's classification networks will activate the output too.) For the email \(x_1 = 3.0,\ x_2 = 2.0\):</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>step</th><th>computation</th><th>value</th></tr></thead><tbody>
+<tr><td>\(z_1\)</td><td>\(0.6 \times 3.0 - 0.4 \times 2.0\)</td><td>\(+1.00\)</td></tr>
+<tr><td>\(h_1\)</td><td>\(\tanh(1.00)\)</td><td>\(+0.7616\)</td></tr>
+<tr><td>\(z_2\)</td><td>\(-0.3 \times 3.0 + 0.5 \times 2.0 + 0.2\)</td><td>\(+0.30\)</td></tr>
+<tr><td>\(h_2\)</td><td>\(\tanh(0.30)\)</td><td>\(+0.2913\)</td></tr>
+<tr><td>\(y\)</td><td>\(1.0 \times 0.7616 + 0.8 \times 0.2913 + 0.1\)</td><td><strong>\(+1.0946\)</strong></td></tr>
+</tbody></table></div>
+<p>Notice what the hidden layer did. \(h_1\) read the email as <em>suspicious words up, length down</em> (weights \(+0.6, -0.4\)); \(h_2\) read it as <em>length up, suspicious words down</em> (\(-0.3, +0.5\)). Neither reading is "the answer" — they are two opinions, and the output neuron weighs them \(1.0\) vs \(0.8\) and adds its own bias. The lesson's script prints every intermediate value so you can check this table line by line:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-text">python code/l03_network_forward.py   (excerpt)
+
+Forward pass for one email (x1 = 3.0, x2 = 2.0), every value shown:
+  z1 = 0.6*3.0 + (-0.4)*2.0 + (0.0) = +1.00
+  h1 = tanh(z1)                = +0.7616
+  z2 = (-0.3)*3.0 + 0.5*2.0 + 0.2 = +0.30
+  h2 = tanh(z2)                = +0.2913
+  y  = 1.0*h1 + 0.8*h2 + 0.1  = +1.0946</code></pre></div>
+<p>The runtime and dependencies are stated in the script's docstring; it is standard-library Python, well under a second.</p>
+<p><strong>Where the analogy bends:</strong> Figure 1 looks like a circuit diagram, and the temptation is to think of layers as stages in a pipeline that <em>refine</em> the data ("edges → shapes → objects" stories). Hold that loosely at this stage. What the layers actually do here is <em>change which functions are expressible</em> — the hidden neurons redefine the coordinates the output neuron works in. The refinement story becomes earned much later; for now, "more bends available" is the honest mental model.</p>
+</section>
+<section aria-labelledby="3-the-loss-turning-wrong-into-one-number"><h2 id="3-the-loss-turning-wrong-into-one-number">3. The loss: turning "wrong" into one number</h2>
+<p>Second gap. The network now <em>speaks in confidences</em> — \(y = +1.0946\) for an email whose true label is <strong>spam = 1.0</strong>. Is that good? Close? Disaster? Training needs one number per model that says <em>how wrong</em>, so that "better weights" becomes "smaller number."</p>
+<p>That number is the <strong>loss</strong>. The recipe:</p>
+<ol><li><p>Each training example has a <strong>target</strong>: the answer the model <em>should</em> have produced (1.0 for spam, 0.0 for not-spam — Lesson 03's supervision, now with a numeric role).</p></li><li><p>For each example, measure the <strong>error</strong>: prediction minus target.</p></li><li><p><strong>Square</strong> it. Squaring does two jobs: it makes errors non-negative (so over- and under-prediction don't cancel), and it punishes large errors disproportionately — being wrong by 1.0 is four times as bad as being wrong by 0.5, not twice.</p></li><li><p><strong>Average</strong> over the batch. The mean is the single comparable number: the <strong>mean squared error (MSE)</strong>.</p></li></ol>
+<p>$$L = \frac{1}{n}\sum_{i=1}^{n} (y_i - t_i)^2$$</p>
+<p>Run the batch of two emails from the script: the spammy one above (\(y = 1.0946\), target 1.0) and a short, clean one \(x_1 = 0,\ x_2 = 1\) that comes out \(y = +0.2035\) against target 0.0:</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>email</th><th>prediction \(y\)</th><th>target</th><th>error</th><th>squared error</th></tr></thead><tbody>
+<tr><td>1</td><td>\(+1.0946\)</td><td>1.0</td><td>\(+0.0946\)</td><td>0.0090</td></tr>
+<tr><td>2</td><td>\(+0.2035\)</td><td>0.0</td><td>\(+0.2035\)</td><td>0.0414</td></tr>
+<tr><td></td><td></td><td></td><td><strong>mean:</strong></td><td><strong>\(L = 0.0252\)</strong></td></tr>
+</tbody></table></div>
+<figure class="embedded-visual static-visual"><img src="../images/l04-loss-compare.svg" alt="Comparison diagram: two columns, model A and model B. Model A&#x27;s rows read email 1: said 1.09, error squared 0.0090, and email 2: said 0.20, error squared 0.0414, ending in a focal box L = 0.025, mean of 0.0090 and 0.0414. Model B&#x27;s rows read said 3.10, error squared 0.4421, and said 0.90, error squared 0.8100, ending in a box L = 0.626, mean of 0.4421 and 0.8100. A caption line underneath: one number per model, lower means less wrong." loading="lazy"><figcaption>Figure: two models on the same batch, reduced by MSE to one comparable number each. Self-authored with diagram-design; source <code>visuals/build_visuals.py</code>.</figcaption></figure>
+<p><em>Figure 2 — Two models on the same batch. Model A's errors are small; model B's are large and squared, so they dominate. MSE reduces each model to one comparable number. Diagram: self-authored (see <code>visuals/build_visuals.py</code>).</em></p>
+<p>Why this particular recipe and not "just average the raw errors"? The cancellation problem is real: a model over-predicting by +0.2 on one email and under-predicting by −0.2 on another has <em>zero</em> mean error while being wrong twice. Squaring removes the sign before averaging. The choice to <em>square</em> (rather than, say, take absolute values) is not arbitrary — it is smooth everywhere, which is exactly the property Lesson 03 demanded of activations so that nudging produces a measurable response. MSE is the same smoothness move, applied to the measuring stick <a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</p>
+<p><strong>Interpretation guardrail:</strong> \(L = 0.0252\) is not a probability or a percentage of wrongness. It is a squared-error scale whose units depend on the targets. Its <em>use</em> is comparative: model A's 0.025 vs model B's 0.626 in Figure 2, or this batch's loss before vs after a weight nudge. Lower means less wrong; the absolute number means nothing on its own.</p>
+</section>
+<section aria-labelledby="4-training-stated-precisely-for-the-first-time"><h2 id="4-training-stated-precisely-for-the-first-time">4. Training, stated precisely for the first time</h2>
+<p>Both pieces are now in place, so the course's central sentence can be stated exactly:</p>
+<blockquote><p><strong>Training adjusts the parameters (all the weights and biases, in every layer) to make the loss smaller.</strong></p></blockquote>
+<p>And the engine that makes adjustment possible is the Lesson 02/03 machinery, now aimed at \(L\): nudge a parameter and ask <em>did the loss fall, and by how much?</em> The script's third table does exactly that — it bumps the output weight on \(h_1\) from \(1.0\) to \(1.1\) and re-measures the loss:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-2">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-2" class="language-text">Nudge the output weight on h1: 1.0 -&gt; 1.1:
+  L before: 0.0252
+  L after:  0.0283
+  change:   +0.0031  (loss rose -&gt; the nudge hurt)
+  -&gt; One nudge gives one number: the measured sensitivity of the loss
+     to that weight. A gradient is this, for every parameter at once.</code></pre></div>
+<p>The loss rose: for this batch, raising \(h_1\)'s output weight inflates Email 1's already-too-large prediction faster than it helps Email 2. One nudge, one measured sensitivity — that is all a gradient is, generalized to every parameter at once and computed by the chain rule instead of by re-running the network. Lesson 05 builds that machinery and trains this exact network for real.</p>
+<p><strong>Checkpoint:</strong> why does the loss have to be <em>smooth</em> in the parameters? <em>(Answer at end of lesson.)</em></p>
+</section>
+<section aria-labelledby="5-history-precisely-stated"><h2 id="5-history-precisely-stated">5. History, precisely stated</h2>
+<p>Because this lesson touches the famous story, the claims deserve their exact form. Minsky &amp; Papert's <em>Perceptrons</em> (1969) proved the parity/XOR limitation <strong>for perceptrons of restricted order</strong> — local units reading a bounded number of inputs. The book did <strong>not</strong> prove multilayer networks impossible; it even acknowledges the universality of McCulloch–Pitts networks within its own pages <a class="cite" href="../references/bibliography.html#ref-6">[6]</a>. The later folk version — "one book killed neural network funding" — is a historical interpretation, and the honest phrasing is that the book <em>contributed to</em> the era's skepticism of perceptron research, per later historical accounts. The constructive escape (layers) was always visible in the mathematics; what the field lacked was the training machinery, which is where this course goes next.</p>
+<hr>
+</section>
+<section aria-labelledby="summary"><h2 id="summary">Summary</h2>
+<ul><li>A single neuron can only bend once, so patterns that depend on <strong>combinations</strong> of inputs (XOR is the minimal case) are provably beyond it — Minsky &amp; Papert's Theorem 3.1.1 <a class="cite" href="../references/bibliography.html#ref-6">[6]</a>.</li><li>A <strong>layer</strong> of neurons feeding a further layer buys more bends: hidden neurons learn features, and the output neuron combines <em>those</em>, not the raw inputs.</li><li>A <strong>forward pass</strong> is the ordered evaluation of those layers; every intermediate value is checkable by hand (script: <code>code/l03_network_forward.py</code>).</li><li>The <strong>loss</strong> (here MSE) turns a batch of errors into one smooth, comparable number — smoothness is what makes it nudgeable.</li><li><strong>Training = adjusting all parameters to reduce the loss</strong>; the per-parameter sensitivity that guides it is Lesson 05's gradient.</li></ul>
+</section>
+<section aria-labelledby="self-check"><h2 id="self-check">Self-check</h2>
+<ol><li><p>In the worked example, \(h_1\) weights "suspicious words" +0.6 while \(h_2\) weights them −0.3. Why is this <em>not</em> a contradiction — don't the neurons disagree?</p></li><li><p>Email 1's squared error (0.0090) is smaller than Email 2's (0.0414) even though both predictions are "wrong." Which error is larger in raw terms, and why does squashing to a common scale matter before averaging?</p></li><li><p>The output \(y\) came out <em>above</em> its target (1.0946 &gt; 1.0). If training nudges the output weight on \(h_1\) downward instead of upward, does the loss rise or fall? Which line of the script's third table answers this?</p></li><li><p>Minsky &amp; Papert proved one-layer local perceptrons cannot represent XOR. Which word in that sentence does a hidden layer break, and how?</p></li></ol>
+<details><summary>Self-check answers</summary>1. They *should* disagree — that is the mechanism, not a bug. Each hidden neuron computes its own weighted sum of the same inputs, so each learns its own reading (its own bend). The output neuron's weights (1.0 vs 0.8) then decide how much each reading counts. Disagreement between hidden neurons is where the extra expressiveness lives.2. Email 1's raw error (+0.0946) is smaller than Email 2's (+0.2035); the table's squared column preserves that order here, but squaring guarantees it in general for negatives and prevents cancellation when errors have opposite signs. Without a common non-negative scale, a batch's errors could average to zero while the model is wrong on every example.3. The loss would *fall*: the script measures the upward nudge as a *rise* of +0.0031 (raising h1's output weight hurts this batch — Email 1's already-too-large prediction dominates), so the downward nudge is the symmetric improvement. The `L after` line answers it — measured, not assumed.4. *Local, one-layer.* A hidden layer makes the output neuron's inputs other neurons' outputs, so the function is no longer a single weighted sum of raw inputs — the composition escapes the theorem's assumptions. (Note what does *not* change: nothing here contradicts the theorem itself.)</details>
+</section>
+<section class="exercise" aria-labelledby="exercise-read-the-loss-like-a-trainer"><h2 id="exercise-read-the-loss-like-a-trainer">Exercise: read the loss like a trainer</h2>
+<p>Run <code>python code/l03_network_forward.py</code> from the topic folder. Then, <strong>without the script</strong>, do the following on paper and check yourself against the script's tables and the <a href="../exercises/04-answer-key.html">answer key</a>:</p>
+<ol><li><p>Compute the forward pass for a third email, \(x_1 = 1.0,\ x_2 = 3.0\) (long and clean), and predict its \(y\). Before computing, guess: should the prediction be positive or negative?</p></li><li><p>Suppose its target is 0.0. Compute its squared error and the new three-example batch loss (add it to the two emails already in the script's batch).</p></li><li><p>The nudge table shows the batch loss <em>rising</em> when the \(h_1\)-output weight rises. For your third email only, does that nudge help or hurt <em>locally</em>? (Compute the email's squared error at both weights: 1.0 and 1.1.)</p></li><li><p>Your answer to 3 may disagree with the batch-level direction. In one sentence: what does that tension foreshadow about training on batches vs single examples?</p></li></ol>
+<p>Expected outcome: you produce \(y\), a squared error, a three-example MSE, and a one-sentence argument; every number has a matching line in the script or the answer key. Estimated time: 20–30 minutes.</p>
+<hr>
+<h3 id="answers-to-in-text-checkpoints">Answers to in-text checkpoints</h3>
+<ul><li><strong>§1:</strong> XOR's output depends on the <em>combination</em> of inputs (exactly one of the two being on). One weighted sum produces a monotone response in each input, so its level sets are half-planes — it cannot carve "these two corners, but not those two."</li><li><strong>§4:</strong> A loss that were flat or discontinuous in a parameter would give the nudge-question no usable answer — either "nothing changes" (flat: Lesson 03's step switch) or "everything jumps" (discontinuous). Smoothness makes <em>which way and how urgently</em> a well-posed, measurable question.</li></ul>
+</section>
+<section aria-labelledby="references"><h2 id="references">References</h2>
+<p><a class="cite" href="../references/bibliography.html#ref-2">[2]</a> d2l.ai Ch. 4 — see <code>references/bibliography.md</code> for full entry and verification status. <a class="cite" href="../references/bibliography.html#ref-6">[6]</a> Minsky, M., &amp; Papert, S. (1969). <em>Perceptrons: An Introduction to Computational Geometry</em>. MIT Press. Theorem 3.1.1 (Ch. 3). See bibliography entry for edition details and phrasing caveats. <a class="cite" href="../references/bibliography.html#ref-12">[12]</a> Hornik, Stinchcombe &amp; White (1991) — universal approximation, conditions apply; entry in <code>references/bibliography.md</code>.</p>
+</section>
+<nav class="pager" aria-label="Previous and next lesson"><a href="03-one-neuron.html" rel="prev"><span>← Previous</span>Lesson 03: One neuron, one decision</a><span></span></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="../index.html">Course contents</a> · <a href="../references/bibliography.html">References</a></p></div></footer>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
+    }));
+  </script>
+</body>
+</html>
