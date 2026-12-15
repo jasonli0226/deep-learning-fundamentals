@@ -58,11 +58,13 @@
 <section aria-labelledby="task-2--squared-error-and-the-three-example-batch-loss"><h2 id="task-2--squared-error-and-the-three-example-batch-loss">Task 2 — squared error and the three-example batch loss</h2>
 <p>Target 0.0, prediction \(+0.2713\): error \(= +0.2713\), squared error \(= 0.2713^2 = \mathbf{0.0736}\) (4 d.p.).</p>
 <p>Three-example batch:</p>
-<p>$$L_3 = \frac{0.0090 + 0.0414 + 0.0736}{3} = \frac{0.1240}{3} = \mathbf{0.0413}$$</p>
+<div class="math-display">$$L_3 = \frac{0.0090 + 0.0414 + 0.0736}{3} = \frac{0.1240}{3} = \mathbf{0.0413}$$</div>
 <p>Check with the script: temporarily add <code>((1.0, 3.0, 0.0))</code> to the <code>batch</code> list and confirm \(L \approx 0.0413\). Note the loss got <em>better</em> when the third email was added (Email 3 is well predicted) — the batch loss is a property of the batch, not a score that should improve with batch size.</p>
 </section>
 <section aria-labelledby="task-3--local-effect-of-the-nudge-on-email-3"><h2 id="task-3--local-effect-of-the-nudge-on-email-3">Task 3 — local effect of the nudge on Email 3</h2>
-<p>At weight 1.0: \(y = 0.2713\), target 0.0, squared error <strong>0.0736</strong>. At weight 1.1: \(y = 1.1 \times (-0.5370) + 0.8 \times 0.8854 + 0.1 = -0.5907 + 0.7083 + 0.1 = +0.2176\); squared error \(= 0.2176^2 = \mathbf{0.0473}\).</p>
+<p>At weight 1.0: \(y = 0.2713\), target 0.0, squared error <strong>0.0736</strong>. At weight 1.1 the prediction becomes</p>
+<div class="math-display">$$y = 1.1 \times (-0.5370) + 0.8 \times 0.8854 + 0.1 = -0.5907 + 0.7083 + 0.1 = +0.2176$$</div>
+<p>so the squared error is \(0.2176^2 = \mathbf{0.0473}\).</p>
 <p><strong>Locally the nudge helps</strong> — squared error drops from 0.0736 to 0.0473. Email 2 and Email 3 both want \(h_1\)'s opinion weighted <em>lower</em>; only Email 1 (the actual spam, which \(h_1\) reads correctly) wants it higher, and its vote wins the batch total.</p>
 </section>
 <section aria-labelledby="task-4--the-tension"><h2 id="task-4--the-tension">Task 4 — the tension</h2>
@@ -76,7 +78,7 @@
   </main>
 
   <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="../index.html">Course contents</a> · <a href="../references/bibliography.html">References</a></p></div></footer>
-<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]'],['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
   <script>
     document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
       const text = document.getElementById(button.dataset.copy).textContent;

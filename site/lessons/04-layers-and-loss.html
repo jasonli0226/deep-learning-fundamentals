@@ -32,7 +32,7 @@
   <header class="site-header">
     <div class="shell">
       <p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p>
-      <nav aria-label="Course navigation"><a href="03-one-neuron.html" rel="prev">← Previous</a><a href="../index.html">Course contents</a><span></span></nav>
+      <nav aria-label="Course navigation"><a href="03-one-neuron.html" rel="prev">← Previous</a><a href="../index.html">Course contents</a><a href="05-gradient-descent.html" rel="next">Next →</a></nav>
     </div>
   </header>
 
@@ -47,7 +47,7 @@
 <section aria-labelledby="1-one-neuron-one-line-where-the-single-neuron-model-stops"><h2 id="1-one-neuron-one-line-where-the-single-neuron-model-stops">1. One neuron, one line: where the single-neuron model stops</h2>
 <p>Lesson 03 ended on a promise: the smooth neuron's confidence could be <em>measured</em> against the data, and Lesson 04 would supply the interpreter. Two gaps stand in the way, and this lesson closes them in order.</p>
 <p>The first gap is representational. One neuron computes one weighted sum of its inputs and squashes it:</p>
-<p>$$y = \tanh(w_1 x_1 + w_2 x_2 + b)$$</p>
+<div class="math-display">$$y = \tanh(w_1 x_1 + w_2 x_2 + b)$$</div>
 <p>Geometrically, the neuron can only respond <em>monotonically</em> to each input — turning one weight up moves the output the same way, no matter what the other inputs are: turn \(w_1\) up and, no matter what else happens, larger \(x_1\) always pushes \(y\) in the same direction along the \(\tanh\) curve. But real patterns are not like that. "Suspicious words" might push the score up for short emails but down for long newsletters (long newsletters legitimately name pharmaceuticals). A single weighted sum cannot express "this feature matters in <em>combination</em> with that one, and differently at different magnitudes." The neuron has one bend to spend, and it spends it at \(z = 0\).</p>
 <p>This is not a small engineering inconvenience. It is a mathematical wall, proven in the primary source of this course's history section: Minsky &amp; Papert's <em>Perceptrons</em> proved that functions like parity — XOR is the 2-bit case — <strong>cannot be represented by a perceptron with restricted order</strong> (their Theorem 3.1.1, Chapter 3 <a class="cite" href="../references/bibliography.html#ref-6">[6]</a>). XOR is the smallest possible version of the pattern problem above: two inputs where the answer depends on the <em>combination</em>, not on either input alone. No choice of weights and bias fixes that; the architecture itself is too shallow.</p>
 <p>The textbook treatment of this wall, with worked examples, is d2l.ai Chapter 4 <a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</p>
@@ -60,7 +60,7 @@
 <p><em>Figure 1 — Forward pass of the worked example: two inputs, two hidden neurons, one output. Every arrow carries the value flowing along it, so the hand computation below can be checked against the picture. Diagram: self-authored (see <code>visuals/build_visuals.py</code>).</em></p>
 <h3 id="21-the-worked-example-by-hand">2.1 The worked example, by hand</h3>
 <p>Keep the spam-detector framing. Inputs as in Lesson 03: \(x_1\) = suspicious-word score, \(x_2\) = length ÷ 100. The network (illustrative weights, chosen for clean arithmetic):</p>
-<p>$$z_1 = 0.6\,x_1 - 0.4\,x_2 \qquad z_2 = -0.3\,x_1 + 0.5\,x_2 + 0.2 \qquad y = 1.0\,h_1 + 0.8\,h_2 + 0.1$$</p>
+<div class="math-display">$$z_1 = 0.6\,x_1 - 0.4\,x_2 \qquad z_2 = -0.3\,x_1 + 0.5\,x_2 + 0.2 \qquad y = 1.0\,h_1 + 0.8\,h_2 + 0.1$$</div>
 <p>where \(h_1 = \tanh(z_1)\) and \(h_2 = \tanh(z_2)\). (The output neuron stays linear here — a deliberate choice for this lesson; Lesson 06's classification networks will activate the output too.) For the email \(x_1 = 3.0,\ x_2 = 2.0\):</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>step</th><th>computation</th><th>value</th></tr></thead><tbody>
 <tr><td>\(z_1\)</td><td>\(0.6 \times 3.0 - 0.4 \times 2.0\)</td><td>\(+1.00\)</td></tr>
@@ -85,7 +85,7 @@ Forward pass for one email (x1 = 3.0, x2 = 2.0), every value shown:
 <p>Second gap. The network now <em>speaks in confidences</em> — \(y = +1.0946\) for an email whose true label is <strong>spam = 1.0</strong>. Is that good? Close? Disaster? Training needs one number per model that says <em>how wrong</em>, so that "better weights" becomes "smaller number."</p>
 <p>That number is the <strong>loss</strong>. The recipe:</p>
 <ol><li><p>Each training example has a <strong>target</strong>: the answer the model <em>should</em> have produced (1.0 for spam, 0.0 for not-spam — Lesson 03's supervision, now with a numeric role).</p></li><li><p>For each example, measure the <strong>error</strong>: prediction minus target.</p></li><li><p><strong>Square</strong> it. Squaring does two jobs: it makes errors non-negative (so over- and under-prediction don't cancel), and it punishes large errors disproportionately — being wrong by 1.0 is four times as bad as being wrong by 0.5, not twice.</p></li><li><p><strong>Average</strong> over the batch. The mean is the single comparable number: the <strong>mean squared error (MSE)</strong>.</p></li></ol>
-<p>$$L = \frac{1}{n}\sum_{i=1}^{n} (y_i - t_i)^2$$</p>
+<div class="math-display">$$L = \frac{1}{n}\sum_{i=1}^{n} (y_i - t_i)^2$$</div>
 <p>Run the batch of two emails from the script: the spammy one above (\(y = 1.0946\), target 1.0) and a short, clean one \(x_1 = 0,\ x_2 = 1\) that comes out \(y = +0.2035\) against target 0.0:</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>email</th><th>prediction \(y\)</th><th>target</th><th>error</th><th>squared error</th></tr></thead><tbody>
 <tr><td>1</td><td>\(+1.0946\)</td><td>1.0</td><td>\(+0.0946\)</td><td>0.0090</td></tr>
@@ -132,12 +132,12 @@ Forward pass for one email (x1 = 3.0, x2 = 2.0), every value shown:
 <section aria-labelledby="references"><h2 id="references">References</h2>
 <p><a class="cite" href="../references/bibliography.html#ref-2">[2]</a> d2l.ai Ch. 4 — see <code>references/bibliography.md</code> for full entry and verification status. <a class="cite" href="../references/bibliography.html#ref-6">[6]</a> Minsky, M., &amp; Papert, S. (1969). <em>Perceptrons: An Introduction to Computational Geometry</em>. MIT Press. Theorem 3.1.1 (Ch. 3). See bibliography entry for edition details and phrasing caveats. <a class="cite" href="../references/bibliography.html#ref-12">[12]</a> Hornik, Stinchcombe &amp; White (1991) — universal approximation, conditions apply; entry in <code>references/bibliography.md</code>.</p>
 </section>
-<nav class="pager" aria-label="Previous and next lesson"><a href="03-one-neuron.html" rel="prev"><span>← Previous</span>Lesson 03: One neuron, one decision</a><span></span></nav>
+<nav class="pager" aria-label="Previous and next lesson"><a href="03-one-neuron.html" rel="prev"><span>← Previous</span>Lesson 03: One neuron, one decision</a><a href="05-gradient-descent.html" rel="next"><span>Next →</span>Lesson 05: Gradient descent: learning by walking downhill</a></nav>
     </article>
   </main>
 
   <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="../index.html">Course contents</a> · <a href="../references/bibliography.html">References</a></p></div></footer>
-<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]'],['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
   <script>
     document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
       const text = document.getElementById(button.dataset.copy).textContent;

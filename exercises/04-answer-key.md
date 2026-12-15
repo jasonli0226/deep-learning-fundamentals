@@ -38,8 +38,11 @@ Check with the script: temporarily add `((1.0, 3.0, 0.0))` to the `batch` list a
 
 ## Task 3 — local effect of the nudge on Email 3
 
-At weight 1.0: \(y = 0.2713\), target 0.0, squared error **0.0736**.
-At weight 1.1: \(y = 1.1 \times (-0.5370) + 0.8 \times 0.8854 + 0.1 = -0.5907 + 0.7083 + 0.1 = +0.2176\); squared error \(= 0.2176^2 = \mathbf{0.0473}\).
+At weight 1.0: \(y = 0.2713\), target 0.0, squared error **0.0736**. At weight 1.1 the prediction becomes
+
+$$y = 1.1 \times (-0.5370) + 0.8 \times 0.8854 + 0.1 = -0.5907 + 0.7083 + 0.1 = +0.2176$$
+
+so the squared error is \(0.2176^2 = \mathbf{0.0473}\).
 
 **Locally the nudge helps** — squared error drops from 0.0736 to 0.0473. Email 2 and Email 3 both want \(h_1\)'s opinion weighted *lower*; only Email 1 (the actual spam, which \(h_1\) reads correctly) wants it higher, and its vote wins the batch total.
 

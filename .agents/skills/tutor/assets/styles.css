@@ -45,6 +45,8 @@ h2 { line-height: 1.2; margin-top: 2.4rem; }
 .embedded-visual img[src$=".svg"] { width: 100%; }
 /* Wide display equations scroll inside their own box instead of widening the page. */
 .math-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+/* Long URLs and identifiers in prose wrap instead of widening the page on a phone. */
+.lesson p, .lesson li { overflow-wrap: break-word; }
 .diagram-source { text-align: left; font-size: .9rem; }
 figcaption { color: var(--muted); font-size: .9rem; text-align: left; margin-top: .75rem; }
 .table-scroll { max-width: 100%; overflow-x: auto; margin: 1.25rem 0 1.75rem; }

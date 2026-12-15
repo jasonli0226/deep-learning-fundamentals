@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import importlib.util
 import re
 import json
 import os
@@ -112,13 +113,13 @@ def find_template(stylesheet: Path) -> Path:
 
 def inline(value: str) -> str:
     value = html.escape(value, quote=False)
-    # Set inline code and inline/display math aside, so `images/*.svg`, `ids = [0]` and
-    # \( a_{[1]} \) stay intact while links and emphasis can still wrap them.
+    # Set inline code and inline/display math aside, so `images/*.svg`, `ids = [0]`,
+    # \( a_{[1]} \) and $$x_*$$ stay intact while links and emphasis can still wrap them.
     protected: list[str] = []
     def protect(match: re.Match[str]) -> str:
         protected.append(f"<code>{match.group(1)}</code>" if match.group(1) else match.group(0))
         return f"\x00{len(protected) - 1}\x00"
-    value = re.sub(r"`([^`]+)`|\\\(.*?\\\)|\\\[.*?\\\]", protect, value)
+    value = re.sub(r"`([^`]+)`|\\\(.*?\\\)|\\\[.*?\\\]|\$\$.*?\$\$", protect, value)
     value = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', value)
     value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
     value = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", value)
@@ -203,13 +204,18 @@ def render_blocks(md: str, anchor_items: bool = False) -> list[str]:
             out.append(f'<figure class="embedded-visual"><iframe src="{html.escape(src, quote=True)}" title="{html.escape(title, quote=True)}" loading="lazy"></iframe><figcaption>{html.escape(title)}. If the visual frame is unavailable, use the text alternative above.</figcaption></figure>')
             i += 1
             continue
-        if line.strip() == r"\[":
+        if line.strip() in (r"\[", "$$"):
+            opener = line.strip(); closer = r"\]" if opener == r"\[" else "$$"
             flush(); math_lines = []; i += 1
-            while i < len(lines) and lines[i].strip() != r"\]":
+            while i < len(lines) and lines[i].strip() != closer:
                 math_lines.append(lines[i]); i += 1
             if i < len(lines): i += 1
-            formula = "\\[\n" + "\n".join(math_lines) + "\n\\]"
+            formula = f"{opener}\n" + "\n".join(math_lines) + f"\n{closer}"
             out.append(f'<div class="math-display">{html.escape(formula)}</div>')
+            continue
+        if not paragraph and re.fullmatch(r"\\\[.*\\\]|\$\$.*\$\$", line.strip()):
+            # A formula alone on its line is display math too, in the same scroll box.
+            out.append(f'<div class="math-display">{html.escape(line.strip())}</div>'); i += 1
             continue
         if image:
             src, alt, caption = image.groups()
@@ -422,9 +428,25 @@ def lesson_nav(lessons: list[tuple[Path, PageInfo]], src: Path, rel: str) -> tup
     return header, f'<nav class="pager" aria-label="Previous and next lesson">{pager}</nav>'
 
 
+MATH_SPAN = re.compile(r"\\\(.*?\\\)|\\\[.*?\\\]|\$\$.*?\$\$", re.S)
+CODE_SPAN = re.compile(r"<pre\b.*?</pre>|<code\b.*?</code>|<script\b.*?</script>", re.S)
+# TeX left outside math delimiters: a control word such as \frac, or $...$ holding _ ^ or \.
+STRAY_TEX = re.compile(r"\\[A-Za-z]+|\$[^$\n<]*[_^\\][^$\n<]*\$")
+
+
+def stray_tex(body: str) -> list[str]:
+    """TeX that MathJax will not typeset, so the student would see it raw.
+
+    Math is typeset only inside \\( \\), \\[ \\] or $$ $$. Single-dollar math is not
+    enabled, because prices such as $5 would turn into formulas.
+    """
+    text = MATH_SPAN.sub(" ", CODE_SPAN.sub(" ", body))
+    return [html.unescape(m.group(0))[:60] for m in STRAY_TEX.finditer(text)]
+
+
 def page_scripts(body: str) -> str:
     mermaid_script = """<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs'; mermaid.initialize({startOnLoad:true, securityLevel:'strict', theme:'base', themeVariables:{primaryColor:'#e8f1ff',primaryTextColor:'#172033',primaryBorderColor:'#2457a6',lineColor:'#536078'}});</script>""" if 'class="mermaid"' in body else ''
-    mathjax_script = """<script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>""" if ('\\[' in body or '\\(' in body) else ''
+    mathjax_script = """<script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]'],['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>""" if MATH_SPAN.search(body) else ''
     return mermaid_script + mathjax_script
 
 
@@ -467,6 +489,39 @@ def referenced_files(site: Path) -> set[Path]:
     return found
 
 
+GEOMETRY_REL = Path('diagram-design') / 'scripts' / 'verify_geometry.py'
+
+
+def find_geometry_checker(stylesheet: Path) -> Path | None:
+    """diagram-design's verify_geometry.py: beside the tutor skill that supplied the
+    stylesheet, else in the same skills folders the stylesheet search covers."""
+    here = Path(__file__).resolve().parent
+    parents = stylesheet.resolve().parents
+    candidates = [parents[2] / GEOMETRY_REL] if len(parents) > 2 else []
+    for base in (here, *here.parents):
+        candidates += [base / 'skills' / GEOMETRY_REL, base / '.agents' / 'skills' / GEOMETRY_REL]
+    candidates += [d / GEOMETRY_REL for d in _jas_profile_skill_dirs()]
+    return next((c for c in candidates if c.is_file()), None)
+
+
+def diagram_problems(referenced: set[Path], stylesheet: Path) -> list[str]:
+    """verify_geometry findings for every diagram source whose exported SVG a page embeds."""
+    sources = sorted(
+        ROOT / 'visuals' / f'{rel.stem}.html' for rel in referenced
+        if rel.parts[0] == 'images' and rel.suffix == '.svg' and (ROOT / 'visuals' / f'{rel.stem}.html').is_file()
+    )
+    if not sources:
+        return []
+    checker = find_geometry_checker(stylesheet)
+    if checker is None:
+        return ['diagrams not checked: diagram-design/scripts/verify_geometry.py was not found beside the tutor skill; '
+                'install the diagram-design skill next to tutor']
+    spec = importlib.util.spec_from_file_location('verify_geometry', checker)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [f'visuals/{finding} (then re-export images/{src.stem}.svg)' for src in sources for finding in module.check(src)]
+
+
 def for_students(rel: Path) -> bool:
     """Topic files that may reach the student site. reviews/ holds reviewer briefs, reports
     and scratch work; dot-folders hold agent and tool state (.agents/skills, .jas, .git)."""
@@ -479,6 +534,7 @@ def main() -> None:
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
     shutil.copy2(stylesheet, OUT / "styles.css")
+    problems: list[str] = []
     lessons = [(src, page_info(src, src.read_text(encoding="utf-8"))) for src in sorted((ROOT / "lessons").glob("*.md"))]
     for src in ROOT.rglob("*.md"):
         rel = src.relative_to(ROOT)
@@ -489,6 +545,8 @@ def main() -> None:
         prefix = "../" * depth
         md = src.read_text(encoding="utf-8")
         body = "\n".join(structure(render_blocks(md, anchor_items=src.name == "bibliography.md")))
+        problems += [f"{rel}: raw TeX outside math delimiters, students see it as text: {tex!r} - "
+                     "wrap the formula in \\( \\) inline, or \\[ \\] or $$ $$ on its own line" for tex in stray_tex(body)]
         dest.write_text(page(template, page_info(src, md), body, prefix, lesson_nav(lessons, src, prefix)), encoding="utf-8")
     # README is the canonical course home; expose the conventional index URL too.
     shutil.copy2(OUT / "README.html", OUT / "index.html")
@@ -506,6 +564,10 @@ def main() -> None:
     for src in (ROOT / "images").rglob("*"):
         if not src.is_file(): continue
         dest=OUT / src.relative_to(ROOT); dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src,dest)
+    problems += diagram_problems(referenced, stylesheet)
     print(f"Published {len(list(OUT.rglob('*.html')))} HTML pages to {OUT}")
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        raise SystemExit(f"{len(problems)} publication problem(s) above block review: fix the sources and publish again.")
 
 if __name__ == "__main__": main()

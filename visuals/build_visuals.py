@@ -414,35 +414,40 @@ def network_forward() -> Diagram:
     d = Diagram("l04-network-forward",
                 "A 2-hidden-neuron network, forward pass",
                 "The two inputs feed hidden neurons h1 and h2, each a weighted sum plus bias passed through tanh; their outputs are combined by the output neuron into the prediction y = 1.09. Values shown are the lesson's worked example.",
-                480, 664, "Data flow")
+                480, 396, "Data flow")
     ix, iw, ih = 24, 150, 60
     hx, hw, hh = 270, 186, 60
     y1, y2 = 32, 168
     # input nodes
     d.node(ix, y1, iw, ih, "x1 = 3.0", "suspicious words")
     d.node(ix, y2, iw, ih, "x2 = 2.0", "length / 100")
-    # hidden neurons; input->hidden arrows drawn first
-    p1, p2 = 258, 402   # fan ports on hidden left edge
-    d.path(f"M{ix + iw},{y1 + ih // 2} L{p1},{y1 + ih // 2} L{p1},{y1 + ih // 2}")
-    d.path(f"M{ix + iw},{y1 + ih // 2} L{p2},{y1 + ih // 2}")
-    d.path(f"M{ix + iw},{y2 + ih // 2} L{p1},{y2 + ih // 2}")
-    d.path(f"M{ix + iw},{y2 + ih // 2} L{p2},{y2 + ih // 2}")
+    # hidden neurons; input->hidden arrows drawn first. Full bipartite fan-in:
+    # x1 feeds h1 and h2, x2 feeds h1 and h2. The two straight arrows carry the
+    # same-row connections; the two cross connections run in their own vertical
+    # lanes in the gap between the columns (x=240 for x2 up to h1, x=252 for x1
+    # down to h2), so no two arrows share a stretch and none crosses a node.
+    d.path(f"M{ix + iw},52 L266,52")                                    # x1 -> h1
+    d.path(f"M{ix + iw},80 L252,80 L252,180 L266,180")                  # x1 -> h2
+    d.path(f"M{ix + iw},184 L240,184 L240,84 L266,84")                  # x2 -> h1
+    d.path(f"M{ix + iw},212 L266,212")                                  # x2 -> h2
     d.node(hx, y1, hw, ih, "h1 = tanh(1.00)", "z1 = 0.6x1 - 0.4x2", focal=True)
     d.node(hx, y2, hw, ih, "h2 = tanh(0.30)", "z2 = -0.3x1 + 0.5x2", focal=True)
-    # weight tokens sit ON the arrows between the columns, not on the nodes
-    d.label(ix + iw + 14, y1 + ih // 2 - 16, "x0.6")
-    d.label(ix + iw + 14, y1 + ih // 2 + 2, "x-0.3")
-    d.label(ix + iw + 14, y2 + ih // 2 - 16, "x-0.4")
-    d.label(ix + iw + 14, y2 + ih // 2 + 2, "x0.5")
-    # hidden -> output
+    # weight tokens sit ON their arrows in the inter-column gap, two per row,
+    # stacked with clear space between the masks.
+    d.label(ix + iw + 16, 44, "x0.6")
+    d.label(ix + iw + 16, 72, "x-0.3")
+    d.label(ix + iw + 16, 176, "x-0.4")
+    d.label(ix + iw + 16, 204, "x0.5")
+    # hidden -> output: h1 exits its bottom edge, runs above h2, then down in a
+    # lane just right of the hidden boxes; h2 drops straight down. The x1.0
+    # token sits on h1's horizontal stretch, clear of every node.
     ox, ow, oh = hx, hw, ih
     oy = y2 + ih + 72
-    oh1 = hx + hw - 56
-    oh2 = hx + hw - 136
-    d.path(f"M{oh1},{y1 + ih} L{oh1},{oy - 2}")
-    d.path(f"M{oh2},{y2 + ih} L{oh2},{oy - 2}")
-    d.label(oh1 - 60, (y1 + ih + oy) // 2 - 8, "x1.0")
-    d.label(oh2 - 60, (y2 + ih + oy) // 2 - 8, "x0.8")
+    rx = ox + hw + 6                     # jog lane, right of the hidden boxes
+    d.path(f"M{ox + 48},{y1 + ih} L{ox + 48},132 L{rx},132 L{rx},{oy - 2}")
+    d.path(f"M{ox + hw // 2},{y2 + ih} L{ox + hw // 2},{oy - 2}")
+    d.label(390, 116, "x1.0", "middle")
+    d.label(ox + hw // 2, 244, "x0.8", "middle")
     d.node(ox, oy, ow, oh, "y = +1.09", "1.0*h1 + 0.8*h2 + 0.1", focal=True)
     return d
 
@@ -452,8 +457,8 @@ def loss_compare() -> Diagram:
     predictions on the same two-email batch, side by side, with their MSE."""
     d = Diagram("l04-loss-compare",
                 "The loss: one number for how wrong",
-                "Two models predict spam confidence for two emails; model A's errors are small, model B's are large. The mean squared error turns each model's errors into one comparable number: 0.025 for A, 0.403 for B.",
-                480, 556, "Comparison")
+                "Two models predict spam confidence for two emails; model A's errors are small, model B's are large. The mean squared error turns each model's errors into one comparable number: 0.025 for A, 0.626 for B.",
+                480, 376, "Comparison")
     # two columns of prediction rows: model A (focal, good) and model B (bad)
     colw, rowh, rowgap = 200, 64, 24
     ax, bx = 24, 256
@@ -474,6 +479,137 @@ def loss_compare() -> Diagram:
     return d
 
 
+# --------------------------------------------------------------------------
+# Lesson 05 diagrams.
+# --------------------------------------------------------------------------
+
+def _gd_plot(wmax: float, lmax: float):
+    """Plot-box mapping shared by the two Lesson 05 charts.
+
+    Box: x 56..456 (400 px), y 48..368 (320 px), same as the Lesson 02 charts
+    so the lessons' line charts read as one family. Returns (fx, fy)."""
+    def fx(w: float) -> float:
+        return 56 + w / wmax * 400.0
+    def fy(v: float) -> float:
+        return 368 - v / lmax * 320.0
+    return fx, fy
+
+
+def descent_curve() -> Diagram:
+    """Lesson 05, diagram (a): the 1-D loss curve with the first four descent
+    steps drawn ON the curve. Each step's arrow drops from the current point
+    straight down to the next point on the curve (the horizontal component is
+    the -eta*slope move), so 'step = -eta x slope' is visible, not stated."""
+    d = Diagram("l05-descent-curve",
+                "Gradient descent on one parameter",
+                "The loss curve L of w equals w minus 3, squared. Starting at w = 0, each step moves left or right by learning rate times the slope, then drops onto the curve: four steps walk from L = 9 down toward the minimum at w = 3, and the steps shrink as the slope flattens.",
+                480, 464, "Line chart")
+    # Loss curve L(w) = (w-3)^2 drawn over w in [-0.4, 6.2]; L stays within
+    # [0, 11.56], inside the LMAX = 12 axis (so the curve never leaves the box).
+    WMAX, LMAX = 6.2, 12.0
+    fx, fy = _gd_plot(WMAX, LMAX)
+    pts = []
+    n = 96
+    for i in range(n + 1):
+        w = -0.4 + (WMAX + 0.4) * i / n
+        pts.append(f"{'M' if i == 0 else 'L'}{fx(w):.2f},{fy((w - 3) ** 2):.2f}")
+    d.raw(f'<path d="{"".join(pts)}" fill="none" stroke="{INK}" stroke-width="2"/>')
+    # Axes and ticks.
+    d.raw(f'<path d="M56,48 L56,368 L456,368" fill="none" stroke="{RULE_SOLID}" stroke-width="1"/>')
+    for wv, lab in ((0, "0"), (1, "1"), (2, "2"), (3, "3"), (4, "4"), (5, "5"), (6, "6")):
+        d.raw(f'<text x="{fx(wv):.0f}" y="390" fill="{SOFT}" font-size="{LABEL}" font-family="{MONO}" text-anchor="middle">{lab}</text>')
+    for lv, lab in ((0, "0"), (6, "6"), (12, "12")):
+        d.raw(f'<text x="46" y="{fy(lv) + 6:.0f}" fill="{SOFT}" font-size="{LABEL}" font-family="{MONO}" text-anchor="end">{lab}</text>')
+    d.raw(f'<text x="456" y="412" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="end" letter-spacing="0.06em">w (the parameter)</text>')
+    d.raw(f'<text x="56" y="36" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="start" letter-spacing="0.06em">L(w)</text>')
+    # The minimum marker.
+    d.raw(f'<circle cx="{fx(3.0):.1f}" cy="{fy(0.0):.0f}" r="4" fill="{PAPER}" stroke="{INK}" stroke-width="1.5"/>')
+    d.raw(f'<text x="{fx(3.0) + 12:.0f}" y="{fy(0.0) - 14:.0f}" fill="{MUTED}" font-size="{SUB}" font-family="{SANS}" text-anchor="start">minimum: L = 0</text>')
+    # First four descent steps from w=0, lr=0.1 (numbers = code/l04_gradient_descent.py).
+    w = 0.0
+    for k in range(4):
+        w_next = w - 0.1 * (2 * (w - 3.0))
+        x0, y0 = fx(w), fy((w - 3) ** 2)
+        x1, y1 = fx(w_next), fy((w_next - 3) ** 2)
+        # Horizontal move (-eta x slope) then the drop onto the curve.
+        d.raw(f'<path d="M{x0:.2f},{y0:.2f} L{x1:.2f},{y0:.2f}" fill="none" stroke="{ACCENT}" stroke-width="1.5" stroke-dasharray="4,3"/>')
+        d.raw(f'<path d="M{x1:.2f},{y0:.2f} L{x1:.2f},{y1 + 4:.2f}" fill="none" stroke="{ACCENT}" stroke-width="1.5" marker-end="url(#arrow-accent)"/>')
+        d.raw(f'<circle cx="{x0:.2f}" cy="{y0:.2f}" r="4.5" fill="{ACCENT}"/>')
+        if k == 0:
+            d.label(int(x0 + (x1 - x0) / 2) + 6, int(y0) - 20, "step 1", "middle")
+        w = w_next
+    # Final point labelled.
+    d.raw(f'<circle cx="{fx(w):.2f}" cy="{fy((w - 3) ** 2):.2f}" r="4.5" fill="{ACCENT}"/>')
+    d.raw(f'<text x="{fx(1.55):.0f}" y="{fy((w - 3) ** 2) + 22:.0f}" fill="{ACCENT}" font-size="{LABEL}" font-family="{MONO}" text-anchor="end">after 4 steps</text>')
+    # Slope annotation at the start point: the -6 slope and the -0.6 move.
+    d.raw(f'<text x="{fx(0.6) + 14:.0f}" y="{fy(9.0) + 4:.0f}" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="start">slope -6, move -0.6</text>')
+    return d
+
+
+def lr_compare() -> Diagram:
+    """Lesson 05, diagram (b): the learning-rate comparison on the real
+    Lesson 04 network. Three loss-vs-step curves: lr 0.01 (too slow),
+    0.1 (about right), 0.7 (diverges). Data from code/l04_gradient_descent.py."""
+    d = Diagram("l05-lr-compare",
+                "The learning rate decides the walk",
+                "Loss against training step for the Lesson 04 network at three learning rates: 0.01 falls slowly and is still at 0.006 after ten steps; 0.1 falls smoothly toward zero; 0.7 grows without bound from step one.",
+                480, 464, "Line chart")
+    # Loss is tiny (0.025 start) for two series and diverging for the third, so
+    # a linear axis cannot show all three. Plot LOSS RATIO = L / L(step 0) on a
+    # log scale: 0.01 and 0.1 fall below 1; 0.7 rises 35x in 10 steps.
+    # Steps 0..9 (the 0.7 series exceeds the axis above step 9; the arrowhead
+    # marks that it keeps rising off the top of the chart).
+    series = {
+        0.01: [0.0252, 0.0217, 0.0189, 0.0167, 0.0149, 0.0134, 0.0122, 0.0112, 0.0103, 0.0096],
+        0.1:  [0.0252, 0.0089, 0.0046, 0.0025, 0.0014, 0.0008, 0.0005, 0.0003, 0.0002, 0.0001],
+        0.7:  [0.0252, 0.0875, 0.3958, 3.6169, 29.0098, 12.3263, 125.9901, 1289.9073, 13208.4192, 135253.9806],
+    }
+    base = series[0.1][0]
+    ratios = {lr: [v / base for v in vals] for lr, vals in series.items()}
+    # Log y: 10^-3 .. 10^5 (8 decades). Y-axis label shortened to fit the left gutter.
+    LX0, LX1, LT, LB = 64, 440, 48, 328
+    # Axis: horizontal rule at ratio = 1 (e = 0) plus ticks at decades.
+    # Tick labels use plain decimals (0.001 .. 100000) so they stay short.
+    def ylog(ratio: float) -> float:
+        import math
+        e = math.log10(ratio)
+        return (LT + LB) / 2 - e * (LB - LT) / 13.0
+    def fx(step: float) -> float:
+        return LX0 + step / 10.0 * (LX1 - LX0)
+    ticks = [(-2, "0.01"), (-1, "0.1"), (0, "1"), (1, "10"), (2, "100"),
+             (4, "10k"), (5, "100k")]
+    for e, lab in ticks:
+        y = ylog(10 ** e)
+        if LT <= y <= LB:
+            d.raw(f'<path d="M{LX0},{y:.1f} L{LX1},{y:.1f}" fill="none" stroke="{RULE_SOLID}" stroke-width="1"/>')
+            d.raw(f'<text x="56" y="{y + 5:.1f}" fill="{SOFT}" font-size="{LABEL}" font-family="{MONO}" text-anchor="end">{lab}</text>')
+    d.raw(f'<text x="48" y="{LT - 14}" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="start" letter-spacing="0.06em">L / L(start)</text>')
+    for s in range(0, 11, 2):
+        d.raw(f'<text x="{fx(s):.0f}" y="350" fill="{SOFT}" font-size="{LABEL}" font-family="{MONO}" text-anchor="middle">{s}</text>')
+    d.raw(f'<text x="440" y="374" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="end" letter-spacing="0.06em">step</text>')
+    # Series: lr=0.1 focal (accent), others muted at differing dash so 3 remain distinguishable.
+    styles = {0.1: (ACCENT, "", 2), 0.01: (MUTED, "4,3", 1.5), 0.7: (MUTED, "1,3", 1.5)}
+    for lr, vals in sorted(ratios.items(), reverse=True):
+        color, dash, wid = styles[lr]
+        d_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        pts = " ".join(f"{fx(s):.1f},{ylog(v):.1f}" for s, v in enumerate(vals))
+        d.raw(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="{wid}"{d_attr} stroke-linejoin="round"/>')
+        if lr == 0.7:
+            d.raw(f'<path d="M{fx(9):.1f},{ylog(vals[9]):.1f} L{fx(9):.1f},{ylog(vals[9]) - 14:.1f} L{fx(9.35):.1f},{ylog(vals[9]) - 14:.1f}" fill="none" stroke="{color}" stroke-width="{wid}" marker-end="url(#arrow)"/>')
+    d.raw(f'<circle cx="{fx(0):.1f}" cy="{ylog(1.0):.1f}" r="4.5" fill="{ACCENT}"/>')
+    d.raw(f'<text x="{fx(0) + 10:.0f}" y="{ylog(1.0) + 5:.0f}" fill="{INK}" font-size="{LABEL}" font-family="{MONO}" text-anchor="start">all start at L = 0.025</text>')
+    # End-of-series labels (name the lr, the visual's whole question).
+    d.raw(f'<text x="{fx(9) - 4:.0f}" y="{ylog(ratios[0.1][9]) - 10:.1f}" fill="{ACCENT}" font-size="{LABEL}" font-family="{MONO}" text-anchor="end">lr 0.1</text>')
+    d.raw(f'<text x="{fx(9) - 4:.0f}" y="{ylog(ratios[0.01][9]) - 10:.1f}" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="end">lr 0.01</text>')
+    d.raw(f'<text x="{fx(9.5):.0f}" y="{ylog(ratios[0.7][8]) + 22:.1f}" fill="{MUTED}" font-size="{LABEL}" font-family="{MONO}" text-anchor="end">lr 0.7 diverges</text>')
+    # Verdict strip.
+    ry = 386
+    d.raw(f'<rect x="56" y="{ry}" width="384" height="54" rx="6" fill="{ACCENT_TINT}" stroke="{ACCENT}" stroke-width="1.5"/>')
+    d.raw(f'<text x="248" y="{ry + 23}" fill="{INK}" font-size="{NAME}" font-weight="600" font-family="{SANS}" text-anchor="middle">one dial, three walks</text>')
+    d.raw(f'<text x="248" y="{ry + 45}" fill="{MUTED}" font-size="{SUB}" font-family="{SANS}" text-anchor="middle">step size sets speed and stability</text>')
+    return d
+
+
 
 # Slug registry — single source of truth; check_export reads this.
 BUILDERS = [
@@ -486,13 +622,15 @@ BUILDERS = [
     "l03-hard-vs-smooth",
     "l04-network-forward",
     "l04-loss-compare",
+    "l05-descent-curve",
+    "l05-lr-compare",
 ]
 
 
 def main() -> None:
     for build in (features_shift, when_dl, derivative_slope, chain_rule_steps,
                   neuron_anatomy, perceptron_anatomy, hard_vs_smooth,
-                  network_forward, loss_compare):
+                  network_forward, loss_compare, descent_curve, lr_compare):
         print("wrote", build().write().name)
 
 

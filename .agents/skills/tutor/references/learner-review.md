@@ -4,7 +4,7 @@ Use this protocol when a topic has a substantial draft. The learner persona and 
 
 ## Mock-student protocol
 
-Review the generated student-facing HTML as the primary artifact. The Markdown remains the canonical authoring source and may be consulted to diagnose a problem, but a chapter cannot receive a publication-ready `PASS` from Markdown alone. Use this order: update Markdown → regenerate HTML → run static publication checks → review the HTML as a mock student → run browser publication checks. Regenerate HTML after every content update before starting the review. If the HTML uses browser modules, CDN-backed diagrams, MathJax, or iframe visuals, serve it over local HTTP and verify that the student-facing experience renders.
+Review the generated student-facing HTML as the primary artifact. The Markdown remains the canonical authoring source and may be consulted to diagnose a problem, but a chapter cannot receive a publication-ready `PASS` from Markdown alone. Use this order: update Markdown → regenerate HTML → run static publication checks → review the HTML as a mock student → run browser publication checks. Regenerate HTML after every content update before starting the review. If the HTML uses browser modules, CDN-backed diagrams, MathJax, or iframe visuals, serve it over local HTTP and verify that the student-facing experience renders: run the tutor skill's `scripts/check_site.py`, then read its screenshots. A formula shown as raw TeX, or a figure with a large blank band, an arrow between the wrong boxes, or a value its alt text or the prose names but the drawing lacks, is a publication defect and blocks `PASS`.
 
 The reviewer should:
 

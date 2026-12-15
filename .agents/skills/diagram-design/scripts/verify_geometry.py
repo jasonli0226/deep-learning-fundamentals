@@ -65,6 +65,10 @@ style-guide width budget that self_check.py uses (0.60em sans, 0.62em mono,
 And an arrow whose tip lands under a filled rect painted after it, away from
 any node: its head is hidden and it points at nothing.
 
+It also reports a viewBox that leaves more than 30% (and at least 64px) of its
+height or width blank below or right of the content. An embedded SVG scales to
+the column, so that blank canvas becomes blank page under the figure.
+
 Animated SVGs (@keyframes, SMIL or the data-motion-root stepper) are left out
 of both text checks: texts that share a spot in different frames are never on
 screen together.
@@ -1167,6 +1171,78 @@ def arrows_through_text(path: Path, source: str, boxes: list[TextBox]) -> list[s
     return findings
 
 
+EMPTY_SHARE = 0.3  # share of the viewBox height (or width) left blank past the content
+EMPTY_MIN = 64.0  # px; smaller blank margins are ordinary breathing room
+EMPTY_PAD = 32.0  # margin kept below or right of the content in the suggested viewBox
+SLIDE_ASPECT = 16 / 9
+VIEWBOX_RE = re.compile(r"<svg\b[^>]*?\bviewBox\s*=\s*[\"']([^\"']+)[\"']", re.IGNORECASE)
+UNMEASURED_RE = re.compile(r"<(?:circle|ellipse|polygon|polyline|image|use|foreignObject)\b", re.IGNORECASE)
+DEFS_RE = re.compile(r"<(defs|marker|symbol|pattern|clipPath|mask)\b[\s\S]*?</\1\s*>", re.IGNORECASE)
+
+
+def empty_canvas(path: Path, source: str, boxes: list[TextBox]) -> list[str]:
+    """A viewBox much taller or wider than what is drawn in it.
+
+    An embedded SVG scales to the column width, so blank viewBox space becomes
+    blank page space under the figure. Shapes this checker cannot measure
+    (circles, polygons, images, <use>) or non-translate transforms skip the check,
+    and so does a 16:9 slide canvas.
+    """
+
+    match = VIEWBOX_RE.search(source)
+    if not match or UNMEASURED_RE.search(DEFS_RE.sub("", source)):
+        return []
+    try:
+        vx, vy, vw, vh = (float(v) for v in match.group(1).replace(",", " ").split())
+    except ValueError:
+        return []
+    if vh and abs(vw / vh - SLIDE_ASPECT) < 0.01:
+        return []  # a 16:9 slide canvas keeps its aspect on purpose
+    right, bottom = [], []
+    for tag, attrs, start, frame in shapes(source):
+        if source.startswith("</", start) or tag == "text":
+            continue
+        if frame is None:
+            return []
+        if tag == "rect":
+            x, y, w, h = (number(attrs, key) for key in ("x", "y", "width", "height"))
+            if None in (x, y, w, h):
+                continue  # width="100%" backgrounds fill the canvas, not the content
+            if w >= 0.95 * vw and h >= 0.95 * vh:
+                continue
+            right.append(x + w + frame[0]); bottom.append(y + h + frame[1])  # type: ignore[operator]
+        elif tag == "line":
+            coords = [number(attrs, key) for key in ("x1", "y1", "x2", "y2")]
+            if None in coords:
+                continue
+            right.append(max(coords[0], coords[2]) + frame[0])  # type: ignore[type-var]
+            bottom.append(max(coords[1], coords[3]) + frame[1])  # type: ignore[type-var]
+        elif tag == "path":
+            segments = path_segments(attribute(attrs, "d") or "")
+            if segments is None:
+                return []
+            if segments:
+                _, _, x2, y2 = bounds(shifted(segments, frame), 0.0)
+                right.append(x2); bottom.append(y2)
+    right += [b.right for b in boxes]
+    bottom += [b.bottom for b in boxes]
+    # Texts the width budget cannot measure (CSS sizes, positioned tspans) still mark their anchor.
+    for x, y, _, _ in texts(source):
+        right.append(x); bottom.append(y)
+    if not bottom:
+        return []
+    findings = []
+    for axis, extent, start, size, edge in (("height", max(bottom), vy, vh, "below"), ("width", max(right), vx, vw, "right of")):
+        blank = start + size - extent
+        if blank > max(EMPTY_MIN, EMPTY_SHARE * size):
+            fit = math.ceil((extent - start + EMPTY_PAD) / 4) * 4
+            findings.append(
+                f"{path.name}: the viewBox leaves {blank:.0f}px blank {edge} the content"
+                f" ({blank / size:.0%} of its {axis}) - shrink the viewBox {axis} from {size:g} to {fit:g}"
+            )
+    return findings
+
+
 def line_offset(source: str, line: int) -> int:
     """Offset of the start of a 1-based line."""
 
@@ -1250,6 +1326,7 @@ def check_source(path: Path, source: str) -> list[str]:
         boxes = text_boxes(source)
         findings.extend(text_overlaps(path, boxes))
         findings.extend(arrows_through_text(path, source, boxes))
+        findings.extend(empty_canvas(path, source, boxes))
     return findings
 
 

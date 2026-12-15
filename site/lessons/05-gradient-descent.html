@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gradient descent: learning by walking downhill · Fundamental Deep Learning: How Neural Networks Actually Learn</title>
+  <meta name="description" content="Fundamental Deep Learning: How Neural Networks Actually Learn">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell">
+      <p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p>
+      <nav aria-label="Course navigation"><a href="04-layers-and-loss.html" rel="prev">← Previous</a><a href="../index.html">Course contents</a><span></span></nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <article class="lesson">
+<header class="lesson-header"><p class="lesson-number">Lesson 05</p><h1 id="lesson-05--gradient-descent-learning-by-walking-downhill">Gradient descent: learning by walking downhill</h1></header>
+<p><strong>In this topic:</strong> <a href="01-why-deep-learning.html">Lesson 01 — Why deep learning?</a> · <a href="02-just-enough-calculus.html">Lesson 02 — Just enough calculus</a> · <a href="03-one-neuron.html">Lesson 03 — One neuron</a> · <a href="04-layers-and-loss.html">Lesson 04 — Layers and loss</a> · Lesson 05 — Gradient descent · Lesson 06 — Backpropagation · Lesson 07 — Overfitting · Lesson 08 — The training loop · Lesson 09 — What's next</p>
+<blockquote><p><strong>Where we are:</strong> Lessons 03–04 built the machine (a two-hidden-neuron network) and taught it to measure its own wrongness (the loss). Lesson 04 ended with one measured number — the sensitivity of the loss to a nudge of one parameter. This lesson completes that promise: one such number for <strong>every</strong> parameter, a rule for using them all at once, and the first real training run of the course.</p></blockquote>
+<hr>
+<section class="learning-card" aria-labelledby="learning-objectives"><h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lesson you can:</p>
+<ol><li><p>Define the <strong>gradient</strong> in plain language: one number per parameter, each answering "if I nudge <em>this</em> parameter, does the loss go up or down — and how urgently?"</p></li><li><p>State the <strong>update rule</strong> \(w \leftarrow w - \eta \, \nabla L\), and explain what each part does without invoking any new notation.</p></li><li><p>Predict, then verify, what a <strong>learning rate</strong> that is too small, about right, and too large does to the loss curve.</p></li><li><p>Distinguish <strong>computing the gradient</strong> (finding the slopes) from <strong>taking the step</strong> (the update rule) — the two halves of training that Lesson 06 and the optimizer split between them.</p></li></ol>
+<p><strong>New vocabulary:</strong> gradient, learning rate (η), update rule, local minimum, diverge.</p>
+<p><strong>Prerequisites:</strong> Lessons 02–04 (derivative, chain rule, the two-hidden-neuron network, the loss).</p>
+<p><strong>Time:</strong> about 1.5 hours.</p>
+<hr>
+</section>
+<section aria-labelledby="1-the-question-this-lesson-answers"><h2 id="1-the-question-this-lesson-answers">1. The question this lesson answers</h2>
+<p>The network of Lesson 04 is complete in a strange way: it can compute an answer (forward pass), it can measure how wrong the answer is (the loss), and it can even answer the sensitivity question for <em>one</em> parameter at a time — Lesson 04 nudged the output weight on \(h_1\) by +0.1 and watched the loss rise by 0.0031.</p>
+<p>But a network with nine parameters that can only ask about them one nudge at a time still cannot learn, for two reasons:</p>
+<ul><li><strong>Speed.</strong> Nudge-and-measure costs one <em>forward pass per parameter per step</em>. Real networks have millions of parameters; "try everything and see" is not a plan.</li><li><strong>Direction.</strong> Even knowing each parameter's sensitivity separately doesn't say what to <em>do</em> when some nudges would help and others would hurt. We need a rule that turns nine numbers into one coherent move.</li></ul>
+<p>The rule is 170+ years old — Cauchy proposed it in 1847 for solving simultaneous equations <a class="cite" href="../references/bibliography.html#ref-15">[15]</a> — and it is the beating heart of the whole field: <strong>gradient descent</strong>. Everything else in this course — backpropagation (Lesson 06), the training loop (Lesson 08) — exists to feed it.</p>
+<h3 id="start-with-one-parameter">Start with one parameter</h3>
+<p>Everything generalizes, so begin with a loss that depends on a single parameter \(w\):</p>
+<div class="math-display">\[
+L(w) = (w - 3)^2
+\]</div>
+<p>The minimum is at \(w = 3\) (loss 0). Lesson 02's derivative tells us the slope anywhere: \(L'(w) = 2(w-3)\). At \(w = 0\) the slope is −6: the loss is <em>falling</em> as \(w\) increases, steeply. So the sensible move is <em>increase</em> \(w\) — go <strong>against</strong> the slope's sign, by an amount proportional to how steep it is:</p>
+<div class="math-display">\[
+w_{\text{next}} = w - \eta \times L&#x27;(w)
+\]</div>
+<p>That is the entire update rule. The \(\eta\) (Greek eta, pronounced "ay-ta") is the <strong>learning rate</strong>: how bold the stride is. With \(\eta = 0.1\) from \(w = 0\):</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>step</th><th>\(w\)</th><th>\(L(w)\)</th><th>slope \(L'(w)\)</th></tr></thead><tbody>
+<tr><td>0</td><td>0.0000</td><td>9.0000</td><td>−6.0000</td></tr>
+<tr><td>1</td><td>0.6000</td><td>5.7600</td><td>−4.8000</td></tr>
+<tr><td>2</td><td>1.0800</td><td>3.6864</td><td>−3.8400</td></tr>
+<tr><td>3</td><td>1.4640</td><td>2.3593</td><td>−3.0720</td></tr>
+<tr><td>4</td><td>1.7712</td><td>1.5099</td><td>−2.4576</td></tr>
+<tr><td>5</td><td>2.0170</td><td>0.9664</td><td>−1.9661</td></tr>
+<tr><td>6</td><td>2.2136</td><td>0.6185</td><td>−1.5729</td></tr>
+</tbody></table></div>
+<p>Two things to notice, because both generalize:</p>
+<ul><li><strong>The loss falls every step</strong> — the walk works.</li><li><strong>The steps shrink as the slope flattens.</strong> Near the minimum the slope is small, so the update \(\eta \times \text{slope}\) is small: the walk slows down as it arrives. Gradient descent has a built-in cruise control.</li></ul>
+<figure class="embedded-visual static-visual"><img src="../images/l05-descent-curve.svg" alt="Line chart of the loss curve L of w equals w minus 3, squared, over w from minus 0.4 to 6.2, with the minimum at w = 3 marked. Four accent dots at w = 0, 0.6, 1.08 and 1.46 mark the first descent steps from w = 0 with learning rate 0.1. Between consecutive dots a dashed horizontal segment shows the sideways move (learning rate times slope) and a short vertical arrow drops to the next point on the curve. The first move is annotated: slope minus 6, move minus 0.6. The dots climb the curve toward the minimum and get closer together." loading="lazy"><figcaption>Figure: gradient descent on one parameter — each step moves against the slope by η × slope, then drops onto the curve. Self-authored with diagram-design; source <code>visuals/build_visuals.py</code>.</figcaption></figure>
+<p><strong>What the chart shows:</strong> the loss curve with the first four steps drawn on it. Each step's horizontal run is \(\eta \times\) slope (step 1: \(0.1 \times -6 = -0.6\)), and the vertical arrow is the drop onto the curve at the new \(w\). The gaps shrink: near the minimum, smaller slopes mean smaller steps. Text alternative: the table above.</p>
+<h3 id="the-same-walk-three-learning-rates">The same walk, three learning rates</h3>
+<p>Same curve, same start, three different \(\eta\) values — the loss after each of 10 steps:</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>η</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody>
+<tr><td><strong>0.01</strong></td><td>9.000</td><td>8.644</td><td>8.301</td><td>7.973</td><td>7.657</td><td>7.354</td><td>7.062</td><td>6.783</td><td>6.514</td><td>6.256</td><td>6.008</td></tr>
+<tr><td><strong>0.1</strong></td><td>9.000</td><td>5.760</td><td>3.686</td><td>2.359</td><td>1.510</td><td>0.966</td><td>0.618</td><td>0.396</td><td>0.253</td><td>0.162</td><td>0.104</td></tr>
+<tr><td><strong>1.1</strong></td><td>9.000</td><td>12.960</td><td>18.662</td><td>26.874</td><td>38.698</td><td>55.726</td><td>80.245</td><td>115.553</td><td>166.396</td><td>239.610</td><td>345.038</td></tr>
+</tbody></table></div>
+<ul><li><strong>Too small (0.01):</strong> real progress, but after 10 steps the loss is still 6.0 — the walker is tiptoeing.</li><li><strong>About right (0.1):</strong> steady fall toward zero.</li><li><strong>Too large (1.1):</strong> the loss <em>grows</em> without bound — each step overshoots the minimum so badly that it lands farther from the bottom than before, and the overshoot compounds. The walk <strong>diverges</strong>.</li></ul>
+<p>This trade-off is not a corner case; it is <em>the</em> knob practitioners tune more than any other <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>. Goodfellow et al. put it exactly: a too-large learning rate produces "violent oscillations, with the cost function often increasing significantly," while too small means "learning proceeds slowly" and can stall at a high cost <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>. And note it is a genuine trade: step size controls <strong>speed</strong> and <strong>stability</strong> at once. There is no universally right value — which is why Lesson 08's training loop will treat the learning rate as an explicit, visible choice.</p>
+</section>
+<section aria-labelledby="2-from-one-slope-to-the-gradient"><h2 id="2-from-one-slope-to-the-gradient">2. From one slope to the gradient</h2>
+<p>Now back to the real network. Its loss depends on <strong>nine</strong> parameters, and the sensitivity question applies to each one independently:</p>
+<blockquote><p><em>If I nudge this parameter (holding the other eight still), does the loss go up or down — and how urgently?</em></p></blockquote>
+<p>Nine parameters, nine answers. The vector holding all of them is the <strong>gradient</strong> of the loss, written \(\nabla L\) ("grad L"; the nabla symbol is decoration — the content is just "all the slopes at once").</p>
+<p>Lesson 04 measured one row of that vector by nudging the output weight on \(h_1\) and re-running the forward pass. Here is the completed table — every parameter nudged by +0.1, loss re-measured each time (from <code>code/l04_gradient_descent.py</code>, Table 3):</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>parameter</th><th>before</th><th>after</th><th>L before</th><th>L after</th><th>change</th></tr></thead><tbody>
+<tr><td>w(x1→h1)</td><td>+0.60</td><td>+0.70</td><td>0.0252</td><td>0.0397</td><td><strong>+0.0145</strong></td></tr>
+<tr><td>w(x2→h1)</td><td>−0.40</td><td>−0.30</td><td>0.0252</td><td>0.0566</td><td><strong>+0.0314</strong></td></tr>
+<tr><td>b(h1)</td><td>+0.00</td><td>+0.10</td><td>0.0252</td><td>0.0516</td><td><strong>+0.0264</strong></td></tr>
+<tr><td>w(x1→h2)</td><td>−0.30</td><td>−0.20</td><td>0.0252</td><td>0.0631</td><td><strong>+0.0379</strong></td></tr>
+<tr><td>w(x2→h2)</td><td>+0.50</td><td>+0.60</td><td>0.0252</td><td>0.0583</td><td><strong>+0.0331</strong></td></tr>
+<tr><td>b(h2)</td><td>+0.20</td><td>+0.30</td><td>0.0252</td><td>0.0453</td><td><strong>+0.0201</strong></td></tr>
+<tr><td>out-w(h1)</td><td>+1.00</td><td>+1.10</td><td>0.0252</td><td>0.0283</td><td><strong>+0.0031</strong></td></tr>
+<tr><td>out-w(h2)</td><td>+0.80</td><td>+0.90</td><td>0.0252</td><td>0.0425</td><td><strong>+0.0173</strong></td></tr>
+<tr><td>out-b</td><td>+0.10</td><td>+0.20</td><td>0.0252</td><td>0.0650</td><td><strong>+0.0398</strong></td></tr>
+</tbody></table></div>
+<p>Read the last column as the lesson's punchline: <strong>at the current parameter values, every one of these nudges hurts.</strong> All nine changes are positive — which means all nine gradients are positive, which means the update rule says: nudge all nine <em>downward</em>. The direction is not a guess; it is what the measurements say.</p>
+<p>(Magnitudes matter too: the output bias's +0.0398 is ten times the out-w(h1) change of +0.0031. The gradient doesn't just point, it prioritizes — steeper directions get moved harder, because the update is \(\eta \times\) slope, not a fixed nudge.)</p>
+<p>One honesty note before we use these numbers: the table above <em>measures</em> each slope with a +0.1 nudge — a finite-difference estimate, exactly like Lesson 02's secant slopes. It works at this scale (9 parameters, tiny network). It does not scale, and Lesson 06's entire purpose is to replace this measuring with the chain rule. What never changes is the <em>meaning</em> of the numbers: one sensitivity per parameter.</p>
+</section>
+<section aria-labelledby="3-the-update-rule-on-all-nine-at-once"><h2 id="3-the-update-rule-on-all-nine-at-once">3. The update rule, on all nine at once</h2>
+<p>The 1-D rule generalizes word for word:</p>
+<blockquote><p><strong>Move every parameter a little, in the direction that lowers the loss, by an amount proportional to how urgently the loss responds to it.</strong></p></blockquote>
+<p>In symbols — the only line of notation this course asks you to memorize:</p>
+<div class="math-display">\[
+w \leftarrow w - \eta \, \nabla L
+\]</div>
+<p>Read it aloud: <em>"w becomes w minus eta times grad L."</em> Each part earns its place:</p>
+<ul><li><strong>\(w\)</strong> — one parameter (in practice: every parameter, each with its own gradient entry).</li><li><strong>\(\eta\)</strong> — the learning rate: how bold the stride is (Section 1's trade-off).</li><li><strong>\(\nabla L\)</strong> — the gradient: the per-parameter sensitivity of the loss <em>right here</em>.</li><li><strong>the minus sign</strong> — descent. The gradient points the way the loss <em>rises</em>; learning steps against it.</li></ul>
+<p>Applying it to the network at the Lesson 04 initial values with \(\eta = 0.1\):</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>step</th><th>loss</th></tr></thead><tbody>
+<tr><td>0</td><td>0.025194</td></tr>
+<tr><td>1</td><td>0.008875</td></tr>
+<tr><td>2</td><td>0.004568</td></tr>
+<tr><td>3</td><td>0.002534</td></tr>
+<tr><td>4</td><td>0.001449</td></tr>
+<tr><td>5</td><td>0.000836</td></tr>
+<tr><td>6</td><td>0.000483</td></tr>
+<tr><td>10</td><td>0.000055</td></tr>
+</tbody></table></div>
+<p>The loss falls by more than a factor of 450 in ten steps. <strong>This is training.</strong> Not a metaphor, not a simplified toy: the same loop, with better gradients (Lesson 06) and more data (Lesson 08), is what trains every network in production today. The only thing "toy" here is the size.</p>
+<p>And the learning-rate trade-off transfers unchanged from one parameter to nine — same network, same start, three rates (script Table 5):</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>η</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead><tbody>
+<tr><td><strong>0.01</strong></td><td>0.025</td><td>0.022</td><td>0.019</td><td>0.017</td><td>0.015</td><td>0.013</td><td>0.012</td><td>0.011</td><td>0.010</td><td>0.010</td></tr>
+<tr><td><strong>0.1</strong></td><td>0.025</td><td>0.009</td><td>0.005</td><td>0.003</td><td>0.001</td><td>0.001</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+<tr><td><strong>0.7</strong></td><td>0.025</td><td>0.875</td><td>3.958</td><td>36.169</td><td>290.098</td><td>123.263</td><td>1259.901</td><td>12899.073</td><td>132084.192</td><td>diverges</td></tr>
+</tbody></table></div>
+<p>Notice the η = 0.7 row is <em>not monotone</em> (290 → 123 at step 5): the walk is overshooting the minimum, briefly landing closer by luck, then compounding worse. That flicker before the blow-up is what real diverging runs look like — a loss curve that bounces and then takes off is a learning-rate warning sign you will learn to recognize in Lesson 08.</p>
+<figure class="embedded-visual static-visual"><img src="../images/l05-lr-compare.svg" alt="Line chart, loss divided by starting loss on a log scale from 0.01 to 100,000, against training step 0 to 9, for the Lesson 04 network at three learning rates. All three series start at ratio 1. The lr 0.01 line falls gently to about 0.4 by step 9; the lr 0.1 line, highlighted in the accent color, falls steeply to about 0.004; the lr 0.7 line rises past 5,000 with an arrowhead marking that it keeps rising off the top of the chart. A caption strip below reads: one dial, three walks — step size sets speed and stability." loading="lazy"><figcaption>Figure: the learning rate decides the walk — loss (relative to start) for three learning rates on the real network. Self-authored with diagram-design; source <code>visuals/build_visuals.py</code>.</figcaption></figure>
+<p><strong>What the chart shows:</strong> the same three runs, plotted as loss-relative-to-start on a log scale (the diverging run leaves any linear axis within two steps). The flat-footed 0.01 walk has made only 2.5× of progress by step 9; the 0.1 walk is down ~250×; the 0.7 walk has exploded past 5,000× and is still climbing (arrowhead). Text alternative: the table above and the script's Table 5.</p>
+</section>
+<section aria-labelledby="4-the-boundary-where-descent-can-go-wrong"><h2 id="4-the-boundary-where-descent-can-go-wrong">4. The boundary: where descent can go wrong</h2>
+<p>Two honest caveats, both visible in the script's output.</p>
+<h3 id="the-learning-rate-again--now-with-a-failure-mode-that-has-a-name">The learning rate, again — now with a failure mode that has a name</h3>
+<p>Too large does not merely "train badly." It <strong>diverges</strong>: parameters are flung so far that the loss grows every step and never returns. Too small is less dramatic but just real: the run looks alive (loss falls every step!) and is still effectively nowhere after 10 steps. A loss curve that falls glacially is a <em>too-small learning rate</em> diagnosis; one that bounces then explodes is <em>too large</em>.</p>
+<h3 id="descent-is-local-the-nearest-dip-wins">Descent is local: the nearest dip wins</h3>
+<p>The fog-walking analogy from Lesson 02 made one quiet promise: you follow the slope <em>under your feet</em>. That means gradient descent walks into <strong>whatever dip is nearest to where it starts</strong> — a <strong>local minimum</strong> — with no guarantee that dip is the deepest one available.</p>
+<p>Does that bite in practice? Run the same descent twelve times from twelve different random starting points (script Table 6, seed fixed for reproducibility). After 80 steps each:</p>
+<div class="code-card"><div class="code-card-header"><span class="code-language">text</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-text">  init  1: loss after 80 steps = 0.0000     init  7: loss after 80 steps = 0.2335
+  init  2: loss after 80 steps = 0.0000     init  8: loss after 80 steps = 0.0000
+  init  3: loss after 80 steps = 0.2395     init  9: loss after 80 steps = 0.0000
+  init  4: loss after 80 steps = 0.0000     init 10: loss after 80 steps = 0.0000
+  init  5: loss after 80 steps = 0.0000     init 11: loss after 80 steps = 0.0000
+  init  6: loss after 80 steps = 0.0000     init 12: loss after 80 steps = 0.0000</code></pre></div>
+<p>Two of twelve walks are still far from zero after 80 steps: each fell into its own nearest dip, and two dips are slow, flat basins that need many more steps to crawl out of. On this tiny problem, patience (or a restart) fixes it — but on real networks, some dips hold permanently, and the standard mitigations are <strong>random restarts</strong> (run several walks, keep the best) and <strong>better initialization</strong> (start the walk somewhere sensible — Lesson 08's loop will initialize deliberately, not at zero) <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>.</p>
+<blockquote><p><strong>Keep this in perspective.</strong> Local minima are a real property of the algorithm, not a reason to distrust the whole enterprise. Researchers studying why descent works so well on deep networks found that in high dimensions the <em>saddle points</em> — places where the slope is flat in every direction but which are not minima at all — vastly outnumber the true minima, and that plain gradient descent passes through most of them <a class="cite" href="../references/bibliography.html#ref-14">[14]</a>. Goodfellow et al. summarize the modern view: for large networks, most local minima have low loss, and finding the true global minimum is not important <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>. The concern returns only when a model's loss plateaus mysteriously high — a diagnosis you are now equipped to consider.</p></blockquote>
+<p><strong>Checkpoint:</strong> in one sentence each — <em>what is the gradient, and what is the learning rate?</em> <em>(Strong answers at the end of the lesson.)</em></p>
+</section>
+<section aria-labelledby="5-the-two-halves-of-training--the-vocabulary-lesson-06-needs"><h2 id="5-the-two-halves-of-training--the-vocabulary-lesson-06-needs">5. The two halves of training — the vocabulary Lesson 06 needs</h2>
+<p>Here is the distinction the course's next lesson turns on, stated now so it has somewhere to live:</p>
+<ul><li><strong>Computing the gradient</strong> — <em>who's to blame, and by how much?</em> Finding every parameter's sensitivity to the loss. This lesson did it by nudging and measuring, which does not scale.</li><li><strong>Taking the step</strong> — <em>what do we do about it?</em> The update rule \(w \leftarrow w - \eta \nabla L\). Cheap, simple, and fully specified as of this lesson.</li></ul>
+<p><strong>Gradient descent is the second half.</strong> It assumes the gradients are handed to it and acts on them. The unsolved problem — how to get nine gradients, or nine million, without nine million forward passes — is <strong>backpropagation</strong>, and it is all of Lesson 06. Frameworks keep the split visible: in PyTorch, <code>loss.backward()</code> computes gradients; <code>optimizer.step()</code> takes the step <a class="cite" href="../references/bibliography.html#ref-10">[10]</a>. (Lesson 08 makes that concrete.)</p>
+<p>Keep the two apart and the rest of the course is tidy: Lesson 06 fills the first half; Lesson 08 assembles both halves into the loop you will write yourself.</p>
+</section>
+<section aria-labelledby="analogy-the-fog-walk-with-a-stride-dial"><h2 id="analogy-the-fog-walk-with-a-stride-dial">Analogy: the fog walk, with a stride dial</h2>
+<p><strong>Think of it like this:</strong> Lesson 02's fog walk now has equipment. The gradient is the slope you feel under your feet — but extended: at every point you stand on, you feel <em>nine</em> slopes at once, one per direction the terrain has. The learning rate is a <strong>stride dial</strong>: a bold stride descends fast but can throw you over the ridge into a worse valley (η = 0.7); a timid shuffle is safe and slow (η = 0.01). The update rule is the stride itself: against each felt slope, proportional to its steepness.</p>
+<p><strong>Where the analogy breaks:</strong> (1) A hillside is 2-D; the network's loss landscape is 9-dimensional here and million-dimensional in real networks — there are directions the "hillside" metaphor cannot show, and the fog-walker's <em>intuition</em> for "the steepest way down" is exactly right but exactly unvisualizable. (2) The walker eventually <em>stands still</em> at a dip; gradient descent on a real network keeps taking small steps in flat regions too, and (3) the walker can see the valley they've fallen into, while the network can only ever measure the slope <em>right here</em> — it has no way to know a better dip exists elsewhere. When the analogy has done its job — direction = against the felt slope, size = the dial — drop it and keep the arithmetic.</p>
+</section>
+<section class="example" aria-labelledby="worked-example--one-full-training-step-by-hand"><h2 id="worked-example--one-full-training-step-by-hand">Worked example — one full training step, by hand</h2>
+<p>Do this once with a pencil and the whole idea stops being abstract. One parameter of the network — the output bias <code>out-b</code>, value 0.10 — and one question: <em>what does one descent step do to it?</em></p>
+<p>From the nudge table: nudging <code>out-b</code> by +0.1 changed the loss by +0.0398, so the slope of the loss with respect to this parameter is approximately</p>
+<div class="math-display">\[
+\frac{\Delta L}{\Delta w} \approx \frac{+0.0398}{+0.1} = +0.398
+\]</div>
+<p>(We can do better than "approximately" with algebra — Lesson 06's job — but the measured slope is the same quantity, honestly estimated. Here it is <em>exactly</em> computable by hand, which is why this parameter is the worked example: with the loss \(L = \tfrac{1}{2}\!\left[(y_1 - 1)^2 + (y_2 - 0)^2\right]\) and both predictions containing the bias term directly, the slope works out to</p>
+<div class="math-display">\[
+(y_1 - 1) + (y_2 - 0) = +0.0946 + 0.2035 = +0.2981.
+\]</div>
+<p>The +0.1 nudge <em>over</em>-estimates it slightly — finite steps on a curved loss always do; the estimate improves as the nudge shrinks, exactly as Lesson 02's secants did.)</p>
+<p>Now the update, with \(\eta = 0.1\):</p>
+<div class="math-display">\[
+\text{out-b} \leftarrow 0.10 - 0.1 \times 0.2981 = 0.10 - 0.0298 = 0.0702
+\]</div>
+<p>Sanity-check the <em>direction</em> before admiring the arithmetic: the bias is currently <strong>+0.10</strong>, and both predictions came out <strong>too high</strong> (y₁ = 1.0946 vs target 1.0; y₂ = 0.2035 vs target 0.0). A smaller bias pulls <em>both</em> predictions down. The update lowered the bias: 0.10 → 0.0702. ✓ Descent moved the parameter in exactly the direction the error story says it should go. That direction-check — "did it move the way the errors say it should?" — is a habit worth building now; it is how practitioners catch wrong gradients in Lesson 06.</p>
+<p>The real step does this for <strong>all nine parameters at once</strong>, and the batch loss fell from 0.0252 to 0.0089 in that one step (script Table 4, step 1) — the other eight parameters took their share of the blame in the same move.</p>
+</section>
+<section class="callout" aria-labelledby="checkpoint--explain-it-in-your-own-words"><h2 id="checkpoint--explain-it-in-your-own-words">Checkpoint — explain it in your own words</h2>
+<p>Answer aloud, without notes, as if to a colleague:</p>
+<ol><li><p><strong>What is the gradient, and what is the learning rate?</strong> (60 seconds, no symbols needed.)</p></li></ol>
+<details><summary>Check yourself</summary><p>Strong answer: "The gradient is the collection of per-parameter sensitivities of the loss — one number per parameter, each saying whether nudging that parameter up would raise the loss and by how much, all measured at the current values. The learning rate is the step-size multiplier: what fraction of each gradient we apply per update. Together: move every parameter a little against its own gradient, scaled by the learning rate." If you said "the gradient is a slope," add the *one per parameter* part — the vector idea is the point.</p></details>
+<ol start="2"><li><p><strong>Teaching task:</strong> draw the 1-D loss curve (a parabola) on paper, mark a starting point left of the minimum, draw the arrow for one descent step, and narrate the update rule to a colleague in under 90 seconds. Then ask: "what happens to the arrow as we get close to the bottom?" If they answer "it shrinks, because the slope shrinks," they understood the cruise control.</p></li></ol>
+</section>
+<section aria-labelledby="self-check-questions"><h2 id="self-check-questions">Self-check questions</h2>
+<ol><li><p>In the nudge table, all nine changes are positive. What does the update rule therefore do to all nine parameters, and why is "all in the same direction" not suspicious?</p></li><li><p>The η = 0.7 row of the learning-rate table dips at step 5 (290 → 123) before exploding. Why is a <em>dip</em> in a diverging loss curve still a bad sign?</p></li><li><p>The script measures each gradient with a +0.1 nudge. The worked example found the exact slope of <code>out-b</code> is +0.2981 but the nudge gives +0.398. Which estimate does the update rule want, and why is the cruder one usable for now?</p></li><li><p>Two of the twelve random restarts were still far from zero after 80 steps. What would you try first if a real training run behaved that way, and what does the outcome on this toy problem (they escape with more steps) suggest about how alarming it is?</p></li><li><p>Which half of training does <code>optimizer.step()</code> in PyTorch correspond to, and what does <code>loss.backward()</code> do? (One phrase each is enough; Lesson 08 details it.)</p></li></ol>
+<details><summary>Answers</summary><p>1. Every parameter moves *down* (against a positive gradient). It is not suspicious: all nine gradients being positive is just what the measurements say at this particular parameter setting — the loss is currently *below* target on both emails, so every parameter that inflates the predictions is (locally) harmful. After a few steps the signs will differ; the rule handles that automatically.</p><p>2. The dip means the walk is overshooting: it landed closer to the minimum by luck on one step, then took a still-larger step from there. Overshoot + compounding is the divergence mechanism; a monotone *rise* is simply the same thing without the lucky landing. Treat any non-monotone growth as a too-large learning rate.</p><p>3. The exact one — the update rule wants the true instantaneous slope. The +0.1 nudge over-estimates it because the loss is curved (Lesson 02's secant-vs-tangent story). It is usable for now because the direction is right and the error shrinks with smaller nudges; Lesson 06 replaces the measurement with exact computation.</p><p>4. First: raise the learning rate or train longer and watch the curve — slow-flat-basin behavior is often patience-fixable. The toy outcome (both slow walks escape by step ~240) suggests caution before diagnosing a hard local minimum: confirm the loss has genuinely plateaued and the gradient is genuinely tiny before blaming the dip.</p><p>5. `optimizer.step()` takes the step — gradient descent, the update rule. `loss.backward()` computes the gradients — the part Lesson 06 teaches.</p></details>
+</section>
+<section class="exercise" aria-labelledby="exercise--train-it-yourself-then-break-it-on-purpose"><h2 id="exercise--train-it-yourself-then-break-it-on-purpose">Exercise — train it yourself, then break it on purpose</h2>
+<p><strong>Task:</strong></p>
+<ol><li><p>Run <code>python code/l04_gradient_descent.py</code> from the topic folder. Find the <em>Descent on the real network</em> table and confirm the loss trajectory matches §3's table.</p></li><li><p><strong>By hand, on paper:</strong> run three steps of gradient descent on \(L(w) = (w-3)^2\) from \(w = 0\) with \(\eta = 0.1\) — exactly the table in §1 — and verify your \(w\) values against it. Then repeat with \(\eta = 1.1\) for three steps and confirm the loss grows (12.96 after step 1).</p></li><li><p><strong>Predict, then verify:</strong> before running, predict what each of \(\eta = 0.01,\ 0.1,\ 0.7\) does on the network (one sentence each). Run the script's Table 5 and score your predictions.</p></li><li><p><strong>The knob, quantified:</strong> from Table 5, by what factor is the η = 0.1 run's loss smaller than the η = 0.01 run's after 10 steps? Write one sentence of the form "a 10× learning-rate change bought a ___× improvement in speed here" — and note what price the larger rate paid (check η = 0.7's row for the failure mode).</p></li></ol>
+<p><strong>Observable success criteria:</strong> your hand-run values match the table to 4 decimal places; three prediction sentences exist <em>before</em> you look at Table 5; the factor in part 4 is grounded in the script's printed numbers (≈ 160, from 0.0089 / 0.000055); and each of the three sentences in part 3 names speed, stability, or both.</p>
+<p>A worked solution and reference numbers are in the <a href="../exercises/05-answer-key.html">answer key</a>. Attempt the exercise before opening it.</p>
+</section>
+<section aria-labelledby="summary"><h2 id="summary">Summary</h2>
+<ul><li>The <strong>gradient</strong> is one sensitivity number per parameter, all measured at the current values: the loss's response to nudging each parameter individually <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</li><li>The <strong>update rule</strong> \(w \leftarrow w - \eta \nabla L\) moves every parameter a little against its own gradient; the <strong>learning rate</strong> η sets the stride <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</li><li>The learning rate is a genuine trade-off — too small never arrives, too large diverges — and it is the same trade on one parameter and on nine <a class="cite" href="../references/bibliography.html#ref-1">[1]</a><a class="cite" href="../references/bibliography.html#ref-2">[2]</a>.</li><li>Descent is <strong>local</strong>: it falls into the nearest dip. Restarts and better initialization are the standard mitigations; on small problems patience often suffices <a class="cite" href="../references/bibliography.html#ref-1">[1]</a>.</li><li>Training has two halves: <strong>computing the gradient</strong> (this lesson measured it; Lesson 06 computes it properly) and <strong>taking the step</strong> (this lesson's update rule, used unchanged for the rest of the course).</li></ul>
+</section>
+<section aria-labelledby="next-step"><h2 id="next-step">Next step</h2>
+<p>One gap remains, and it is the gap that mattered in 1986 and still matters: the nudge-and-measure trick for gradients costs one forward pass per parameter — hopeless for real networks. <a href="06-backpropagation.html">Lesson 06</a> replaces it with the chain rule run backward through the network: <strong>backpropagation</strong>, the algorithm that computes every gradient in one sweep. You already own every concept it needs.</p>
+</section>
+<section aria-labelledby="answers-to-in-text-checkpoints"><h2 id="answers-to-in-text-checkpoints">Answers to in-text checkpoints</h2>
+<ul><li><strong>§4:</strong> <em>Gradient:</em> one sensitivity number per parameter, measured at the current values — "nudge this up: does the loss rise, and how fast?" <em>Learning rate:</em> the step-size multiplier — how much of that gradient to apply per update; it trades speed against stability.</li></ul>
+</section>
+<section aria-labelledby="references"><h2 id="references">References</h2>
+<p>Numbers refer to the <a href="../references/bibliography.html">bibliography</a>.</p>
+<ul><li><a class="cite" href="../references/bibliography.html#ref-1">[1]</a> Goodfellow, Bengio &amp; Courville (2016), <em>Deep Learning</em>, MIT Press — free official HTML; gradient-descent-based learning (Ch. 5), optimization and learning rates (Ch. 8, §8.3.1: too-large → oscillations/increasing cost, too-small → slow learning), local minima and saddle points in practice (Ch. 8, §8.2).</li><li><a class="cite" href="../references/bibliography.html#ref-2">[2]</a> Zhang, Lipton, Li &amp; Smola, <em>Dive into Deep Learning</em> (interactive edition, PyTorch, 2026) — minibatch SGD and learning-rate choice (Ch. 9).</li><li><a class="cite" href="../references/bibliography.html#ref-10">[10]</a> PyTorch — <code>torch.optim.SGD</code> semantics (update θ ← θ − lr·grad) and the backward/step split; see bibliography.</li><li><a class="cite" href="../references/bibliography.html#ref-14">[14]</a> Dauphin, Pascanu, Gulcehre, Cho, Ganguli &amp; Bengio (2014), "Identifying and attacking the saddle point problem in high-dimensional non-convex optimization," <em>NeurIPS</em> — saddle points, not local minima, are the main obstacle in high-dimensional loss surfaces; entry in <code>references/bibliography.md</code>.</li><li><a class="cite" href="../references/bibliography.html#ref-15">[15]</a> Cauchy (1847) — the 1847 origin of the gradient-descent method; entry in <code>references/bibliography.md</code>.</li></ul>
+<p><strong>Visuals:</strong> both diagrams self-authored with the diagram-design skill (sources in <code>visuals/build_visuals.py</code>, exports in <code>images/</code>); all numbers traceable to <code>code/l04_gradient_descent.py</code>.</p>
+</section>
+<nav class="pager" aria-label="Previous and next lesson"><a href="04-layers-and-loss.html" rel="prev"><span>← Previous</span>Lesson 04: Layers, activations, and the loss</a><span></span></nav>
+    </article>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="../index.html">Course contents</a> · <a href="../references/bibliography.html">References</a></p></div></footer>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]'],['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
+    }));
+  </script>
+</body>
+</html>

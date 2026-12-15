@@ -4,7 +4,7 @@
 # Relations used: prerequisite-for, part-of, used-by, contrasts-with,
 #                 misconception-about, computes-for, pointed-to-by
 version: 1
-updated: 2026-12-15
+updated: 2026-12-16
 
 concepts:
   - id: derivative
@@ -78,39 +78,39 @@ concepts:
     label: Gradient
     aliases: [vector of partial derivatives]
     definition: The vector of one derivative per parameter, each asking "if I nudge this parameter, does the loss go up or down?"
-    scope_note: The 1-D case (one parameter, one slope) is taught first; the vector case is then just "the same question, asked of every parameter at once."
+    scope_note: "Taught in Lesson 05 in plain language (one slope per parameter, no partial-derivative notation — deferred to Lesson 06). Measured first by nudging (finite differences), computed properly by backpropagation in Lesson 06."
     prerequisites: [derivative, loss]
     related: [backpropagation, gradient-descent]
-    lessons: [04]
+    lessons: [05]
     sources: [1, 2]
 
   - id: gradient-descent
     label: Gradient descent
     aliases: [SGD (stochastic case, deferred)]
     definition: "The update rule w <- w - (learning rate) * (gradient): step opposite the gradient, repeatedly."
-    scope_note: Taught on a 1-parameter loss by hand, then on a 2-parameter surface in code. Stochastic/minibatch variants are named but only exercised in Lesson 07.
+    scope_note: "Taught in Lesson 05: 1-parameter walk by hand, then the full 9-parameter network in code. Two-halves framing (compute gradient vs take step) is the named checkpoint; stochastic/minibatch variants are named but only exercised in Lesson 08. Origin: Cauchy 1847 [15]."
     prerequisites: [gradient]
     related: [learning-rate, backpropagation]
-    lessons: [04]
-    sources: [1, 2]
+    lessons: [05]
+    sources: [1, 2, 15]
 
   - id: learning-rate
     label: Learning rate
     aliases: [step size, eta]
     definition: The step-size multiplier in the gradient-descent update.
-    scope_note: Demonstrated empirically with too-small / right / too-large; not tuned, just understood.
+    scope_note: "Demonstrated empirically with too-small / right / too-large on both a 1-parameter loss and the real network (diverging run included); not tuned, just understood. Goodfellow §8.3.1 verbatim support."
     prerequisites: [gradient-descent]
-    lessons: [04]
+    lessons: [05]
     sources: [1, 2]
 
   - id: backpropagation
     label: Backpropagation
     aliases: [backprop, reverse-mode differentiation (term used once, for connection to autodiff)]
     definition: The algorithm that computes every parameter's gradient in one backward sweep, by applying the chain rule backward through the network and reusing intermediate results.
-    scope_note: "Distinction with gradient descent is a named checkpoint, not a footnote. Historical anchor: Rumelhart, Hinton & Williams 1986. PyTorch autograd is introduced only as verification."
+    scope_note: "Distinction with gradient descent is a named checkpoint in BOTH L05 (two-halves framing) and L06; not a footnote. Historical anchor: Rumelhart, Hinton & Williams 1986. PyTorch autograd is introduced only as verification."
     prerequisites: [chain-rule, neuron, loss, gradient]
     related: [gradient-descent, full-training-loop]
-    lessons: [05]
+    lessons: [06]
     sources: [1, 2, 3]
 
   - id: training-set

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Answer key — Lesson 05 (gradient descent) · Fundamental Deep Learning: How Neural Networks Actually Learn</title>
+  <meta name="description" content="Fundamental Deep Learning: How Neural Networks Actually Learn">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell">
+      <p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p>
+      <nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <article class="lesson">
+<h1 id="answer-key--lesson-05-gradient-descent">Answer key — Lesson 05 (gradient descent)</h1>
+<p>For the exercise in <code>lessons/05-gradient-descent.md</code>. Numbers produced by <code>code/l04_gradient_descent.py</code> (Python 3.10+, standard library only, runs in well under a second).</p>
+<section aria-labelledby="part-2--the-hand-run-the-point-of-the-exercise"><h2 id="part-2--the-hand-run-the-point-of-the-exercise">Part 2 — the hand run (the point of the exercise)</h2>
+<p>Update rule: \(w_{\text{next}} = w - \eta \times L'(w)\), with \(L'(w) = 2(w-3)\).</p>
+<p><strong>η = 0.1, start w = 0:</strong></p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>step</th><th>slope \(L'(w)\)</th><th>update \(\eta \times L'\)</th><th>new \(w\)</th><th>\(L(w)\)</th></tr></thead><tbody>
+<tr><td>0</td><td>−6.0000</td><td>+0.6000</td><td>0.6000</td><td>5.7600</td></tr>
+<tr><td>1</td><td>−4.8000</td><td>+0.4800</td><td>1.0800</td><td>3.6864</td></tr>
+<tr><td>2</td><td>−3.8400</td><td>+0.3840</td><td>1.4640</td><td>2.3593</td></tr>
+</tbody></table></div>
+<p><strong>η = 1.1, start w = 0:</strong></p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>step</th><th>slope</th><th>update</th><th>new \(w\)</th><th>\(L(w)\)</th></tr></thead><tbody>
+<tr><td>0</td><td>−6.0000</td><td>−6.6000</td><td>−6.6000</td><td>92.1600</td></tr>
+<tr><td>1</td><td>−19.2000</td><td>−21.1200</td><td>−27.7200</td><td>944.7840</td></tr>
+<tr><td>2</td><td>−61.4400</td><td>−67.5840</td><td>−95.3040</td><td>9651.2644</td></tr>
+</tbody></table></div>
+<p>Wait — check the sign. The update is \(w - 1.1 \times (-6.0) = 0 + 6.6 = +6.6\), <em>not</em> −6.6. Redo:</p>
+<p><strong>η = 1.1, start w = 0 (corrected):</strong></p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>step</th><th>slope</th><th>update \(w - 1.1 \times L'\)</th><th>new \(w\)</th><th>\(L(w)\)</th></tr></thead><tbody>
+<tr><td>0</td><td>−6.0000</td><td>+6.6000</td><td>6.6000</td><td>12.9600</td></tr>
+<tr><td>1</td><td>+7.2000</td><td>−7.9200</td><td>−1.3200</td><td>18.6624</td></tr>
+<tr><td>2</td><td>−8.6400</td><td>+9.5040</td><td>8.1840</td><td>26.8739</td></tr>
+</tbody></table></div>
+<p>These match the script's third row (12.960, 18.662, 26.874). Note what the corrected table shows that the wrong one doesn't: at η = 1.1 the walk <strong>overshoots the minimum and lands on the other side</strong> (w: 0 → 6.6 → −1.32 → 8.18), bouncing across the valley with growing amplitude. The loss grows because each overshoot is bigger than the last — the divergence mechanism, visible in three lines of arithmetic.</p>
+<p>(We left the wrong table in on purpose: the classic hand-computation error is forgetting that subtracting a negative slope moves \(w\) <em>up</em>. If your first attempt also produced w = −6.6, you made exactly this error — which is the point of the "sanity-check the direction" habit from the lesson's worked example.)</p>
+</section>
+<section aria-labelledby="part-3--predictions-then-verification"><h2 id="part-3--predictions-then-verification">Part 3 — predictions, then verification</h2>
+<p>Strong predictions, written <em>before</em> looking at Table 5:</p>
+<ul><li><strong>η = 0.01:</strong> "Loss falls every step but barely — after 10 steps it should still be a noticeable fraction of the start. Safe but slow."</li><li><strong>η = 0.1:</strong> "Loss should fall fast and smoothly toward ~0 — the 1-D walk's good rate transfers."</li><li><strong>η = 0.7:</strong> "Danger of divergence: 0.7 was fine on the 1-D curve but this loss surface is 9-dimensional with different curvatures; the safe rate does not transfer."</li></ul>
+<p>Scoring (script Table 5):</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Table (scrolls sideways)"><table><thead><tr><th>η</th><th>script's L after 10 steps</th><th>verdict</th></tr></thead><tbody>
+<tr><td>0.01</td><td>0.009</td><td>slow-but-steady, as predicted</td></tr>
+<tr><td>0.1</td><td>0.0001 (prints 0.000)</td><td>smooth fall, as predicted</td></tr>
+<tr><td>0.7</td><td>diverges (past 999,999 by step 9, marked <code>+</code>)</td><td>diverges — as predicted only if you distrusted transfer</td></tr>
+</tbody></table></div>
+<p>The teaching point of Part 3: <strong>a learning rate that is safe on one loss surface can diverge on another.</strong> η = 0.1 was perfect on \(L(w)=(w-3)^2\); η = 0.7 was catastrophic on the network even though both losses start similarly small. The step size interacts with the <em>steepest curvature the walk meets</em>, and deeper/more entangled surfaces have more of it. This is why practitioners re-check the learning rate for every new architecture rather than inheriting it.</p>
+</section>
+<section aria-labelledby="part-4--the-factor"><h2 id="part-4--the-factor">Part 4 — the factor</h2>
+<p>From Table 5 after 10 steps: η = 0.01 is at 0.009; η = 0.1 is at ≈ 0.0001 (prints 0.000; the six-decimal Table 4 value is 0.000055).</p>
+<div class="math-display">\[
+\frac{0.0089}{0.000055} \approx 160
+\]</div>
+<p>Strong sentence: <em>"A 10× learning-rate increase (0.01 → 0.1) bought roughly a 160× lower loss after the same 10 steps — but the next 7× step up (0.1 → 0.7) diverged entirely, so the price of pushing the dial further is catastrophic rather than gradual."</em></p>
+<p>(If you computed 0.0089/0.0001 ≈ 89 from the printed 3-decimal table, that is also fine — the lesson is the ratio's <em>order of magnitude</em>, not its exact value; the exact six-decimal values are 0.008927 and 0.000055, ratio ≈ 162.)</p>
+</section>
+<section aria-labelledby="common-failure-modes-check-yourself"><h2 id="common-failure-modes-check-yourself">Common failure modes (check yourself)</h2>
+<ol><li><p><strong>Sign error in the update</strong> (Part 2): forgetting \(w - \eta \times (\text{negative})\) increases \(w\). Symptom: your η = 0.1 walk goes <em>left</em>, away from 3. Fix: always sanity-check the first step's direction — the loss falls, so w must move toward 3.</p></li><li><p><strong>Predictions written after peeking</strong> (Part 3): the exercise's value is the before/after contrast; a post-hoc "prediction" trains nothing.</p></li><li><p><strong>Divergence misread as noise</strong> (Part 4): η = 0.7's dip at step 5 (290 → 123) is overshoot-and-recover, not stability. If your sentence called 0.7 "noisy but alive," re-read §4 of the lesson.</p></li><li><p><strong>Factor computed from mismatched tables</strong> (Part 4): use Table 5's own two rows (same start, same steps), not Table 4, or the comparison mixes step counts.</p></li></ol>
+</section>
+
+    </article>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="../index.html">Course contents</a> · <a href="../references/bibliography.html">References</a></p></div></footer>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]'],['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
+    }));
+  </script>
+</body>
+</html>
