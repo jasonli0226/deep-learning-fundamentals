@@ -16,7 +16,7 @@ The goal is **understanding and explanation**, not leaderboard results: every le
 
 | # | Lesson | Time | Status |
 |---|---|---|---|
-| 01 | [Why deep learning? From hand-crafted features to learned ones](lessons/01-why-deep-learning.md) | 1 h | Drafted; awaiting independent review |
+| 01 | [Why deep learning? From hand-crafted features to learned ones](lessons/01-why-deep-learning.md) | 1 h | Drafted |
 | 02 | [Just enough calculus: the derivative and the chain rule](lessons/02-just-enough-calculus.md) | 1.5 h | Drafted; review PASS; backlog applied |
 | 03 | [One neuron, one decision](lessons/03-one-neuron.md) | 1 h | Drafted; review PASS; fixes applied |
 | 04 | [Layers, activations, and the loss](lessons/04-layers-and-loss.md) | 1.5 h | Drafted; review PASS (after 1 revision) |
