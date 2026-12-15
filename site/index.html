@@ -1,24 +1,99 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Readme · Fundamental Deep Learning: How Neural Networks Actually Learn</title><link rel="stylesheet" href="styles.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><div class="shell"><p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p><nav aria-label="Course navigation"><a href="index.html">Course contents</a></nav></div></header><main id="main-content" class="shell"><article class="lesson"><h1 id="fundamental-deep-learning-how-neural-networks-actually-learn">Fundamental Deep Learning: How Neural Networks Actually Learn</h1>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fundamental Deep Learning: How Neural Networks Actually Learn · Fundamental Deep Learning: How Neural Networks Actually Learn</title>
+  <meta name="description" content="Fundamental Deep Learning: How Neural Networks Actually Learn">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell">
+      <p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p>
+      <nav aria-label="Course navigation"><a href="index.html">Course contents</a></nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <article class="lesson">
+<h1 id="fundamental-deep-learning-how-neural-networks-actually-learn">Fundamental Deep Learning: How Neural Networks Actually Learn</h1>
 <p>A research-backed learning path for technical professionals: understand deep learning from first principles — derivative, neuron, loss, gradient descent, backpropagation, overfitting — and be able to explain it to a colleague with a worked numeric example.</p>
-<p><strong>Status:</strong> Lesson 01 drafted and passing local checks; awaiting independent learner review.</p>
-<h2 id="who-this-is-for">Who this is for</h2>
-<p>Developers and technical professionals comfortable with Python, with rusty calculus and no machine-learning background. The calculus you need (derivatives, the chain rule) is taught in Lesson 01. No GPU and no installs beyond Python + NumPy/PyTorch (CPU); every computation runs in seconds on a laptop.</p>
+<p><strong>Status:</strong> Outline v3 (motivation-first). Lesson 01 "Why deep learning?" planned; Lessons 02–03 drafted and independently reviewed (<strong>PASS</strong> each, Lesson 03 fixes applied); Lessons 04–09 not yet drafted.</p>
+<p><strong>License:</strong> MIT (see <a href="LICENSE">LICENSE</a>). All lesson text, diagrams, and code are original; cited sources are listed in <code>references/bibliography.md</code>.</p>
+<section aria-labelledby="who-this-is-for"><h2 id="who-this-is-for">Who this is for</h2>
+<p>Developers and technical professionals comfortable with Python, with rusty calculus and no machine-learning background. Lesson 01 explains why deep learning exists, with no math. The calculus you need (derivatives, the chain rule) is taught in Lesson 02 as the tool the machine itself uses. No GPU and no installs beyond Python + NumPy/PyTorch (CPU); every computation runs in seconds on a laptop.</p>
 <p>The goal is <strong>understanding and explanation</strong>, not leaderboard results: every lesson ends with an "explain it in your own words" checkpoint and a mini teaching task.</p>
-<h2 id="lessons">Lessons</h2>
+</section>
+<section aria-labelledby="lessons"><h2 id="lessons">Lessons</h2>
 <table><thead><tr><th>#</th><th>Lesson</th><th>Time</th><th>Status</th></tr></thead><tbody>
-<tr><td>01</td><td>Just enough calculus: the derivative and the chain rule</td><td>1 h</td><td>Drafted, in review</td></tr>
-<tr><td>02</td><td>One neuron, one decision</td><td>1 h</td><td>Planned</td></tr>
-<tr><td>03</td><td>Layers, activations, and the loss</td><td>1.5 h</td><td>Planned</td></tr>
-<tr><td>04</td><td>Gradient descent: learning by walking downhill</td><td>1.5 h</td><td>Planned</td></tr>
-<tr><td>05</td><td>Backpropagation: the chain rule doing the work</td><td>2 h</td><td>Planned</td></tr>
-<tr><td>06</td><td>Training, generalisation, and overfitting</td><td>1.5 h</td><td>Planned</td></tr>
-<tr><td>07</td><td>The full training loop, end to end</td><td>2 h</td><td>Planned</td></tr>
-<tr><td>08</td><td>What's next: architectures and where the fundamentals go</td><td>0.5 h</td><td>Planned</td></tr>
+<tr><td>01</td><td><a href="lessons/01-why-deep-learning.html">Why deep learning? From hand-crafted features to learned ones</a></td><td>1 h</td><td>Drafted; awaiting independent review</td></tr>
+<tr><td>02</td><td><a href="lessons/02-just-enough-calculus.html">Just enough calculus: the derivative and the chain rule</a></td><td>1.5 h</td><td>Drafted; review PASS; backlog applied</td></tr>
+<tr><td>03</td><td><a href="lessons/03-one-neuron.html">One neuron, one decision</a></td><td>1 h</td><td>Drafted; review PASS; fixes applied</td></tr>
+<tr><td>04</td><td>Layers, activations, and the loss</td><td>1.5 h</td><td>Planned</td></tr>
+<tr><td>05</td><td>Gradient descent: learning by walking downhill</td><td>1.5 h</td><td>Planned</td></tr>
+<tr><td>06</td><td>Backpropagation: the chain rule doing the work</td><td>2 h</td><td>Planned</td></tr>
+<tr><td>07</td><td>Training, generalisation, and overfitting</td><td>1.5 h</td><td>Planned</td></tr>
+<tr><td>08</td><td>The full training loop, end to end</td><td>2 h</td><td>Planned</td></tr>
+<tr><td>09</td><td>What's next: architectures and where the fundamentals go</td><td>0.5 h</td><td>Planned</td></tr>
 <tr><td>—</td><td>Capstone: the explainer (performance task)</td><td>1.5 h</td><td>Planned</td></tr>
 </tbody></table>
-<h2 id="materials">Materials</h2>
+</section>
+<section aria-labelledby="materials"><h2 id="materials">Materials</h2>
 <ul><li><a href="outline.html">Outline</a> — learner profile, study goal, lesson plan, misconceptions, capstone rubric.</li><li><a href="ontology.yml">Ontology</a> — concepts, prerequisites, misconceptions, coverage.</li><li><a href="references/bibliography.html">Bibliography</a> and <a href="references/research-log.html">research log</a>.</li></ul>
-<h2 id="regenerating-the-html">Regenerating the HTML</h2>
+</section>
+<section aria-labelledby="regenerating-the-html"><h2 id="regenerating-the-html">Regenerating the HTML</h2>
 <div class="code-card"><div class="code-card-header"><span class="code-language">bash</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-bash">python publish.py              <span class="token-comment"># writes site/; serve with: python -m http.server -d site 8000</span></code></pre></div>
-<h2 id="data-and-licensing">Data and licensing</h2>
-<p>No dataset is redistributed. Lesson 07 downloads a small dataset at run time. All diagrams and charts are self-authored.</p></article></main><footer class="site-footer"><div class="shell"><p>Markdown is the canonical source. This HTML is a review publication.</p></div></footer><script>document.querySelectorAll('[data-copy]').forEach((button)=>button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=button.nextElementSibling;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();}button.textContent='Copied';status.textContent='Copied to clipboard';setTimeout(()=>{button.textContent='Copy';status.textContent='';},1400);}catch(error){status.textContent='Select and copy the code manually.';}}));</script></body></html>
+<p>The lesson pages use MathJax from a CDN, so serve <code>site/</code> over HTTP rather than opening the files directly.</p>
+</section>
+<section aria-labelledby="data-and-licensing"><h2 id="data-and-licensing">Data and licensing</h2>
+<p>No dataset is redistributed; Lesson 08 generates its synthetic data in-script. All diagrams and charts are self-authored (sources in <code>visuals/</code>, exports in <code>images/</code>), plus one public-domain historical photograph (Lesson 03, credited in the bibliography). Reviewer briefs and reports live in <code>reviews/</code> — authoring process, not student material.</p>
+</section>
+
+    </article>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="index.html">Course contents</a> · <a href="references/bibliography.html">References</a></p></div></footer>
+
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
+    }));
+  </script>
+</body>
+</html>

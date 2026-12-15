@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagram guidelines — deep-learning-fundamentals · Fundamental Deep Learning: How Neural Networks Actually Learn</title>
+  <meta name="description" content="Fundamental Deep Learning: How Neural Networks Actually Learn">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<!--
+  Page shell filled by scripts/publish.py. Placeholders (each written as NAME in double curly braces):
+    PAGE_TITLE   the page's h1 text (without the "Lesson NN —" prefix)
+    TOPIC_TITLE  the topic README's first "# " heading
+    DESCRIPTION  the lesson's one-sentence takeaway, else the topic title
+    ROOT         relative path from this page to the site root ("" or "../")
+    HEADER_NAV   Previous / Course contents / Next links
+    CONTENT      the rendered Markdown, grouped into components (below)
+    PAGER        bottom Previous / Next links (empty outside lessons/)
+    SCRIPTS      Mermaid and MathJax loaders, only when the page needs them
+
+  Markdown conventions that map to stylesheet components:
+    "# Lesson 01 — Title" + "> **One-sentence takeaway:** …"  → .lesson-header, .lesson-number, .lede
+    "## By the end, you can" / "## Learning objectives"          → section.learning-card
+    "## Checkpoint"                                              → section.callout
+    "## Worked example …"                                        → section.example
+    "## Exercise …" / "## Practical activity …" / "## Try it yourself" → section.exercise
+    "### Analogy …" (until the next ### or ##)                   → aside.analogy
+  Every other "## " heading starts a plain <section>.
+-->
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell">
+      <p class="eyebrow">Fundamental Deep Learning: How Neural Networks Actually Learn</p>
+      <nav aria-label="Course navigation"><a href="../index.html">Course contents</a></nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <article class="lesson">
+<h1 id="diagram-guidelines--deep-learning-fundamentals">Diagram guidelines — deep-learning-fundamentals</h1>
+<p>How diagrams are built, checked, and exported in this topic. The diagram-design skill is the baseline; this file is the project layer — the rules we learned the hard way, made enforceable.</p>
+<section aria-labelledby="pipeline-run-in-this-order-from-the-topic-folder"><h2 id="pipeline-run-in-this-order-from-the-topic-folder">Pipeline (run in this order, from the topic folder)</h2>
+<div class="code-card"><div class="code-card-header"><span class="code-language">sh</span><button type="button" class="copy-button" data-copy="code-1">Copy</button><span class="copy-status" aria-live="polite"></span></div><pre><code id="code-1" class="language-sh">python visuals/build_visuals.py          <span class="token-comment"># builds visuals/&lt;slug&gt;.html</span>
+python visuals/check_export.py --render  <span class="token-comment"># validates + exports images/&lt;slug&gt;.svg</span>
+python publish.py                        <span class="token-comment"># republishes site/</span></code></pre></div>
+<p>Never edit <code>images/*.svg</code> by hand — they are build outputs. Never edit the slug list in <code>check_export.py</code> — it reads <code>BUILDERS</code> in <code>build_visuals.py</code> (single source of truth; a hand-edited copy once shipped stale SVGs).</p>
+</section>
+<section aria-labelledby="hard-rules-all-enforced-by-checkexportpy"><h2 id="hard-rules-all-enforced-by-checkexportpy">Hard rules (all enforced by check_export.py)</h2>
+<ol><li><p><strong>Text is measured, not eyeballed.</strong> Every <code>&lt;text&gt;</code> is width-checked with</p><p>real font metrics (DejaVu as the stand-in for Geist). If a string does not</p><p>fit its box with 2px slack, shorten it or grow the box — do not nudge the</p><p>font size below the ramp.</p></li><li><p><strong>≥12px canvas margins.</strong> No text or rendered ink within 12px of the</p><p>viewBox edge (<code>EDGE_MIN</code>). The <code>--render</code> gate re-checks this on actual</p><p>Chrome pixels, because metrics can't see what a renderer merges.</p></li><li><p><strong>Label masks never touch nodes.</strong> Masked arrow labels live on arrows, not</p><p>over node borders.</p></li><li><p><strong>Connectors attach or avoid.</strong> A path may not cross a node rect it does</p><p>not start or end at.</p></li><li><p><strong>A11y contract:</strong> <code>role="img"</code>, <code>aria-labelledby</code>, <code>&lt;title&gt;</code> + <code>&lt;desc&gt;</code>;</p><p>the lesson text carries a "What the diagram shows" explanation and alt</p><p>text; text alternative for charts.</p></li><li><p><strong>Type ramp:</strong> NAME 20, SUB/TAG/LABEL 18 at a ≤640px viewBox; mono ≥13px</p><p>on screen after the 0.75 phone scale. Never shrink below the ramp to fit</p><p>text — shorten the text.</p></li><li><p><strong>Focal restraint:</strong> accent color on ≤2 elements per diagram (the thing</p><p>the learner should look at). Everything else is ink/muted.</p></li></ol>
+</section>
+<section aria-labelledby="design-rules-checked-by-review-not-by-script"><h2 id="design-rules-checked-by-review-not-by-script">Design rules (checked by review, not by script)</h2>
+<ul><li><strong>One diagram, one question.</strong> If a diagram needs a guide, split it.</li><li><strong>Reveal, don't dump:</strong> before/after and misconception/corrected pairs beat</li></ul>
+<p>omnibus views; label the question the diagram answers.</p>
+<ul><li><strong>Reuse vocabulary across lessons</strong> (same node shape = same concept) so</li></ul>
+<p>diagrams work as callbacks — e.g. the neuron anatomy layout repeats exactly in the perceptron diagram so the <em>only</em> visible difference is the final box.</p>
+<ul><li><strong>Every analogy diagram states where the analogy breaks</strong> in the lesson</li></ul>
+<p>text, not in the image.</p>
+<ul><li><strong>No runtime libraries</strong> (D3, Cytoscape, Mermaid) in published lessons:</li></ul>
+<p>static SVG explains these concepts; Mermaid is allowed only as a draft in <code>diagrams/</code>, never published.</p>
+</section>
+<section aria-labelledby="when-a-check-fails"><h2 id="when-a-check-fails">When a check fails</h2>
+<ul><li><code>hugs canvas edge</code> → shorten the string or grow the viewBox height/width.</li><li><code>escapes its rect</code> → the string is too long for the node; shorten or widen.</li><li><code>render gate</code> → something metrics can't see (renderer-specific); inspect</li></ul>
+<p>the region, usually a stroke or marker reaching further than computed.</p>
+<ul><li>Fix the source in <code>build_visuals.py</code>, rerun the pipeline. Never patch the</li></ul>
+<p>exported SVG.</p>
+</section>
+
+    </article>
+  </main>
+
+  <footer class="site-footer"><div class="shell"><p>Fundamental Deep Learning: How Neural Networks Actually Learn · <a href="../index.html">Course contents</a> · <a href="../references/bibliography.html">References</a></p></div></footer>
+
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent;
+      const status = button.nextElementSibling;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.append(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        button.textContent = 'Copied'; status.textContent = 'Copied to clipboard';
+        setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, 1400);
+      } catch (error) {
+        status.textContent = 'Select and copy the code manually.';
+      }
+    }));
+  </script>
+</body>
+</html>
